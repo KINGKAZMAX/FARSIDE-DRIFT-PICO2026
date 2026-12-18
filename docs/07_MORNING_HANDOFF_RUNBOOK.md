@@ -1,96 +1,47 @@
-# 07 — 09:00 截止前一键打通与最终提交操作手册（Morning Runbook）
+# 07 — 晨间 / 截稿前冲刺接管手册（Morning & Pre-Deadline Takeoff Runbook）
 
-> **赛事截止时间**：**2026 年 12 月 19 日 09:00（北京时间 UTC+8）**  
-> **GitHub 公开仓库**：https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026  
-> **Figma Pro 总控画板**：https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/
+> **最后更新**：`2026-12-19 03:06 UTC+8`  
+> **官方硬截止时间**：**`2026-12-19 09:00:00 UTC+8`（北京时间）**  
+> **公开 GitHub 仓库**：https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026  
+> **在线 Figma Pro 看板**：https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/（Team：`作品集, Pro plan` / `01 工作项目`）  
+> **静态验收状态**：`python3 scripts/verify_all_static.py` — **45/45 PASS（0 失败 / 0 警告 / 0 密钥与手机号泄露）**
 
 ---
 
-## 1. 截至目前（02:02 CST）已完成并验证的全部工作
+## 一、已完成全部可自动化交付物（Mac + GitHub + Figma Pro 实测验真）
 
-| 类别 | 状态 | 实证路径 / 链接 |
+| 交付模块 | 当前真实状态 | 核心路径与核验证据 |
 | :--- | :---: | :--- |
-| 设计圣经 & 7 幕双语剧本 | **DONE** | `docs/01_GAME_DESIGN_BIBLE.md`、`docs/02_NARRATIVE_AND_SPACE_MAILBOX_SCRIPT.md` |
-| UE 5.5 + OpenXR C++ 模块（20 文件，5,853 行） | **DONE** | `ue_upgrade/Source/FarsideDriftCore/`（含 UE 5.5 原生 GPU 6 幕自动截屏 `FScreenshotRequest`） |
-| 6 套 Windows 自动化与压测取证脚本（3,700+ 行） | **DONE** | `scripts/windows/00~05` + 一键总控 `RUN_ALL_ON_WINDOWS.ps1`（严格只读保护 `F:\` 原档） |
-| 独立对抗首席审校（17 项缺陷全修） | **DONE** | `docs/06_PHASE1_ADVERSARIAL_AUDIT.md`（6 P0 + 7 P1 + 4 P2 实锤缺陷全部当场热修） |
-| 曾获奖原作差异证明 & 开源 README | **DONE** | `docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md`、`README.md` |
-| Vibe Lab 官方规范主视觉与详情概念图（7 张） | **DONE** | `vibelab/assets/*.jpg` + 根目录 `assets/*.jpg`（已通过 `sips` 像素与体积上限验真） |
-| PICO CLI 1.0.0 中国区工具链 & `vibelab.yaml` | **DONE** | `pico-auth-cli-cn 0.1.26`、`pico-release-cli-cn 0.1.16`、根目录 `vibelab.yaml` |
-| Figma Pro 团队全资产总控画板（6 页 17+ 张） | **DONE** | https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/（已逐页目检确认） |
-| GitHub 公开仓库上线（零密钥泄露） | **DONE** | https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026 |
+| **UE 5.5 + OpenXR C++ 核心模块** | **DONE（静态 45/45）**<br>`[PENDING WINDOWS EXECUTION]` | `ue_upgrade/Source/FarsideDriftCore/`（**22 份源码、7,411 LOC**，含 7 幕闭环、三联空间窗、1/6G EVA、3 中继信标、太空邮箱 T+1.28s、3 结局、CRC32 原子存档、30 分钟压测与原生 GPU 截屏、`FarsideVisualFXComponent`） |
+| **自定义 UE 5.5 着色器与 Android 图标** | **DONE（静态验证）** | `ue_upgrade/Shaders/`（`FarsideHologramHUD.usf`、`FarsideComfortVignette.usf`）+ `ue_upgrade/Build/Android/res/drawable-*/icon.png`（6 档无模板自定义启动图标）+ `Android_OpenXR_Overrides.ini`（`V2.0.0`、ARM64 Vulkan、`vr.InstancedStereo=False`、单 APK） |
+| **PICO Unity Spatial 伴生空间模块** | **DONE（静态验证）**<br>`[PENDING UNITY WINDOWS BUILD]` | `companion_unity_spatial/`（3 份 C# 含 Shared/Full Space 切换与 `XRInputDevice` 防冲突别名 + `FarsideLunarHologram.shader` Single-Pass Instanced Stereo） |
+| **离线 7 幕交互 Demo + 10 页路演 PPT** | **DONE（Chromium 17 图实渲染）** | `demo/farside_drift_interactive_demo.html`（173 KB 零外链）、`demo/pitch_deck_10slides.html`（74 KB）、`figma_boards/wave2_captures/`（17 张 PNG） |
+| **Nano Banana 3 资产库（含 NASA/SpaceX 官方基准）** | **DONE（35/35 零失败）** | `assets_nano3/`（15 张道具三视图 + 7 幕/三结局 + 400m 关卡图 + PBR 球）+ `assets_nano3_nasa_spacex/`（20 张严格对标 NASA Artemis/LRO & SpaceX Starship HLS/Dragon/Polaris 官方图，含 10 张零 Logo 深化包）+ `docs/media/`（9 张公开库无商标展示图） |
+| **多轮对抗审计与合规文档体系** | **DONE（37 项真实缺陷/告警清零）** | `docs/01` ～ `docs/15`（Phase 1 审校修 17 项 + PICO OpenXR 调研修 4 项 + Wave 2 交叉审计修 11 项 + 合规守门员清零 5 项 WARN；全链路如实披露原作《望宇逐月》国际赛三等奖证书号 `2025238693`） |
+| **Figma Pro 团队自动同步** | **43 张已同步 / 27 张待续传** | Page 01–08 已同步 43 张（目检 0 重叠）；余下 10 张 NASA/SpaceX Pack 2 + 17 张 Wave 2 截屏待收回 `ego-browser` 控制权后一键续传至 **70 张 / 9 页面** |
+| **PICO CLI 中国区工具链 & `vibelab.yaml`** | **READY（待本人授权）** | `@picoxr/pico-cli@1.0.0` + `pico-release-cli-cn 0.1.16`；根目录 `vibelab.yaml` 已锁定 `FARSIDE DRIFT` / `V2.0.0` / `【PICO Space Program 参赛作品】` 前缀 + 7 项合规 JPG |
 
 ---
 
-## 2. 当前真实阻塞原因（为什么未能越权自动完成剩余两步）
+## 二、仅剩 2 个本人操作门禁即可 100% 闭环提交（务必在 09:00 前完成）
 
-1. **Windows 台式机 `DESKTOP-CIOST8O` 未连入 SSH / Tailscale**
-   - 截至 `02:00 CST`，Mac 侧 `tailscale status` 仅本机 `macbook-pro-34` 在线，`~/.ssh/config` 无 Windows 主机记录，且本机无 macOS 屏幕录制权限（严禁在无法截屏确认窗口时盲操作 UU 远程）。
-2. **PICO 账号未完成本人短信/密码授权**
-   - `ego` 浏览器 `p3` 仍停留在 `sso.picoxr.com`（需你本人输入 `+86` 手机号与短信验证码）；`pico-cli auth status` 为 `not_logged_in`。
+### 门禁 1：完成 PICO 账号授权并提交 Vibe Lab + 官网确认（约 2 分钟，可先于 Windows 执行保底！）
+1. 在聊天框直接回复：**`重新发 PICO 授权，团队选 自*志（或另一团队名）`**（因前一次 10 分钟设备码已于 `03:05:41` 过期）。
+2. Agent 会立刻生成全新 10 分钟 OAuth 链接并填好手机号，你点 **「获取验证码 → 登录 → 确认授权」**。
+3. Agent 自动执行：
+   - `pico-cli tool exec pico-release --json add` → 提交含 `app.id` 的 `vibelab.yaml` 至 GitHub → `commit` 生成 `preview_url`；
+   - 打开 `preview_url` 供你勾选法律协议 → `push --wait` 提审 Vibe Lab；
+   - 自动填写 `https://spaceprogram-cn.picoxr.com/` 「提交参赛作品」弹窗并提交确认，同时一键补齐 Figma Pro 剩余 27 张看板（达 70 张 / 9 页面）。
 
----
-
-## 3. 醒来后 09:00 前最短闭环执行步骤（推荐留足 90 分钟）
-
-### 步骤 A：在 Windows 台式机（`DESKTOP-CIOST8O`）一键编译、出真 UE 5.5 截图并跑 30 分钟压测
-
-打开 Windows **管理员 PowerShell**，直接粘贴运行（不修改 `F:\` 原档）：
-
-```powershell
-git clone https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026.git G:\PICO_Moon_2026\repo
-cd G:\PICO_Moon_2026\repo\scripts\windows
-powershell -ExecutionPolicy Bypass -File .\RUN_ALL_ON_WINDOWS.ps1 -BuildTarget All -BuildConfig Development -SoakMinutes 30
-```
-
-> 若希望交由 Mac 侧 Antigravity 远程接管后续迭代，先在 Windows 管理员 PowerShell 跑完 Mac 上的 `~/Documents/RIG/rig-setup.ps1`，再把 `RIG_USER` 和 `RIG_TS_IP` 发回对话即可。
-
-运行完成后你会直接获得：
-- **Win64 可玩程序**与 **PICO Android ARM64 Vulkan `.apk`**：`G:\PICO_Moon_2026\builds\`（附 `build_manifest.json` 真实 SHA-256）
-- **30 分钟连续压测真报告**：`G:\PICO_Moon_2026\audit\SOAK_TEST_REPORT.md` 与 `soak_verdict.json`
-- **真实 UE 5.5 GPU 渲染 6 幕实机图 + 实机桌面图 + 原始编译终端日志**：`G:\PICO_Moon_2026\audit\real_evidence\`
-
-将实机截图放回 Mac 仓库的 `windows_evidence/screenshots/` 并替换 `assets/detail_01..04_*.jpg` 后，在 Mac 运行一行即可自动增量同步进 Figma Pro 第 6 页：
-```bash
-ego-browser nodejs < "/Users/mekzenx2/Documents/ChatGPT/PICO比赛/scripts/sync_to_figma_pro.mjs"
-```
-
----
-
-### 步骤 B：登录 PICO 账号并一键发布至 Vibe Lab
-
-在 Mac 终端（或 Windows 终端安装 `@picoxr/pico-cli` 后）执行：
-
-```bash
-cd "/Users/mekzenx2/Documents/ChatGPT/PICO比赛"
-# 1. 若有新提交的实机报告或代码调整，先推送到 GitHub 锁定最终 Commit SHA
-git push origin main
-
-# 2. 登录 PICO 中国区账号（打开弹出链接完成本人扫码/短信登录）
-pico-cli auth login
-pico-cli auth status --format json
-
-# 3. 校验配置与资产、创建 Vibe Lab 云端草稿并写回 app.id
-pico-cli tool exec pico-release --json add
-
-# 4. 提交含 app.id 的 vibelab.yaml 到 GitHub（绝不提交 assets/ 和 .vibelab/）
-git add vibelab.yaml && git commit -m "chore(vibelab): bind Vibe Lab app.id" && git push origin main
-
-# 5. 保存草稿并获取 preview_url
-pico-cli tool exec pico-release --json commit
-```
-
-打开终端返回的 `preview_url`，检查作品描述开头是否为 **`【PICO Space Program 参赛作品】`**，勾选平台协议后执行最终送审：
-```bash
-pico-cli tool exec pico-release --json push --wait --interval 10s --timeout 30m
-```
-
----
-
-### 步骤 C：官网提交确认（务必在 09:00 前完成！）
-
-打开 `https://spaceprogram-cn.picoxr.com/` → 点击 **「提交作品」**，填写弹窗 4 项并点 **「确认提交」**：
-- **手机号**：你报名时填写的 11 位手机号
-- **作品名称**：`FARSIDE DRIFT`
-- **对应 GitHub 链接**：`https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026`
-- **是否均已提交 Vibe Lab**：选择 **是**
+### 门禁 2：Windows RTX 4080 SUPER 台式机实机编译、30 分钟压测与真机截图（强烈建议，满足官方 30 分钟连续运行与安装包准入门槛）
+1. 在 Windows 台式机（`DESKTOP-CIOST8O`）管理员 PowerShell 运行：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "rig-setup.ps1"
+   ```
+   （确保 Tailscale 已登录 `KINGKAZMAX@` 且 `DESKTOP-CIOST8O` 出现在 `tailscale status`；或直接在 Windows 台式机运行单条总控命令）：
+   ```powershell
+   git clone https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026.git G:\PICO_Moon_2026\repo
+   powershell -ExecutionPolicy Bypass -File G:\PICO_Moon_2026\repo\scripts\windows\RUN_ALL_ON_WINDOWS.ps1
+   ```
+2. **注意**：`RUN_ALL_ON_WINDOWS.ps1` 全程严格保持原始毕业设计路径 `F:\100_项目\...\SpaceVR_ShouBing` **100% 只读零修改**，仅在隔离目录 `G:\PICO_Moon_2026` 编译 Win64 + Android ARM64 Vulkan APK、执行 `aapt2` Manifest 自动体检、运行 30 分钟连续压测并抓取原生 UE GPU 截屏与桌面终端截屏。
+3. 一旦 Tailscale 上线（Agent 每 15 分钟自动巡检或你回复通知），Agent 将远端接管跑通全流程，把真实 UE 5.5 截图替换至 `assets/detail_01..04`、同步 Figma Page 06 并覆写刷新 GitHub + Vibe Lab 终版！
