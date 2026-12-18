@@ -898,12 +898,13 @@ boards["board_08_runtime_evidence_and_submission_board"] = wrap(
           <tr><td>历史获奖迭代证明与开源 README</td><td><span class="tag green">DONE</span></td><td class="mono">docs/04_*.md, README.md</td></tr>
           <tr><td>Vibe Lab 7 套主视觉/详情图</td><td><span class="tag green">DONE</span></td><td class="mono">vibelab/assets/*.jpg (规格已验)</td></tr>
           <tr><td>PICO CLI 1.0.0 中国区工具链</td><td><span class="tag green">DONE</span></td><td class="mono">pico-release-cli-cn 0.1.16</td></tr>
-          <tr><td>对抗首席代码与合规审校</td><td><span class="tag">RUNNING</span></td><td class="mono">docs/06_PHASE1_ADVERSARIAL_AUDIT.md</td></tr>
-          <tr><td>Figma Pro 团队全资产同步</td><td><span class="tag">SYNCING</span></td><td class="mono">作品集 (Pro plan) / 01 工作项目</td></tr>
-          <tr><td>Windows SSH 连接与环境体检</td><td><span class="tag red">PENDING SSH</span></td><td class="mono">等待 RIG_USER &amp; RIG_TS_IP</td></tr>
-          <tr><td>UE 5.5 编译打包 Win64 + APK</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">G:\\PICO_Moon_2026\\build_manifest.json</td></tr>
-          <tr><td>30 分钟连续稳定性压测 &amp; 实机图</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">Saved/SoakTest/soak_summary.json</td></tr>
-          <tr><td>PICO 真机实测与最终上线提交</td><td><span class="tag red">PENDING USER</span></td><td class="mono">用户登录 PICO 账号并确认提交</td></tr>
+          <tr><td>对抗首席代码与合规审校</td><td><span class="tag green">DONE · 17 FIX</span></td><td class="mono">docs/06_PHASE1_ADVERSARIAL_AUDIT.md</td></tr>
+          <tr><td>Figma Pro 团队全资产同步</td><td><span class="tag green">DONE · 17/17</span></td><td class="mono">figma.com/design/y89rIdvjJJCTzIGBJM32yG</td></tr>
+          <tr><td>GitHub 公开仓库上线</td><td><span class="tag green">LIVE · 0eff6f3</span></td><td class="mono">KINGKAZMAX/FARSIDE-DRIFT-PICO2026</td></tr>
+          <tr><td>Windows SSH 连接与环境体检</td><td><span class="tag red">BLOCKED: SSH</span></td><td class="mono">待 DESKTOP-CIOST8O 连入 Tailscale</td></tr>
+          <tr><td>UE 5.5 编译打包 Win64 + APK</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">scripts/windows/RUN_ALL_ON_WINDOWS.ps1</td></tr>
+          <tr><td>30 分钟连续稳定性压测 &amp; 实机图</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">Saved/SoakTest/Screenshots/*.png</td></tr>
+          <tr><td>PICO 账号登录与 Vibe Lab 提交</td><td><span class="tag red">BLOCKED: SSO</span></td><td class="mono">待用户本人短信登录 sso.picoxr.com</td></tr>
         </table>
       </div>
       <div style="display:flex; flex-direction:column; gap:24px;">

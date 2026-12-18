@@ -96,6 +96,7 @@ const PAGES = [
     cols: 3, cw: 2900, rh: 1800,
     items: [
       { id: "b08_status", name: "b08_status｜实机验真进度与VibeLab提交总看板", file: `${ROOT}/figma_boards/png/board_08_runtime_evidence_and_submission_board.png` },
+      { id: "b08_status_v2", name: "b08_status_v2｜审校17项全修与GitHub上线实时看板", file: `${ROOT}/figma_boards/png/board_08_runtime_evidence_and_submission_board_v2.png` },
       ...winShotItems,
     ],
   },
