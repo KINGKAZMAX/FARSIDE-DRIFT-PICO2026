@@ -743,6 +743,27 @@ $syncReport.ini_files_updated += $windowsInputIni
 Write-Ok "Configured Windows Input INI -> $windowsInputIni"
 
 # ============================================================================
+# Step 4.5: Sync Custom Android Launcher Icons & Custom HLSL (.usf) Shaders
+# ============================================================================
+$repoAndroidResDir = Join-Path $RepoRoot "ue_upgrade\Build\Android\res"
+if (Test-Path -LiteralPath $repoAndroidResDir) {
+    $destAndroidResDir = Join-Path $WorkingProjectDir "Build\Android\res"
+    Assert-NotUnderProtectedSource -CandidatePath $destAndroidResDir -Label "AndroidResDestination"
+    New-Item -ItemType Directory -Path $destAndroidResDir -Force | Out-Null
+    Copy-Item -Path (Join-Path $repoAndroidResDir "*") -Destination $destAndroidResDir -Recurse -Force
+    Write-Ok "Synced custom FARSIDE DRIFT Android launcher icons -> $destAndroidResDir (eliminates default UE/PICO template icon risk)"
+}
+
+$repoShadersDir = Join-Path $RepoRoot "ue_upgrade\Shaders"
+if (Test-Path -LiteralPath $repoShadersDir) {
+    $destShadersDir = Join-Path $WorkingProjectDir "Shaders"
+    Assert-NotUnderProtectedSource -CandidatePath $destShadersDir -Label "ShadersDestination"
+    New-Item -ItemType Directory -Path $destShadersDir -Force | Out-Null
+    Copy-Item -Path (Join-Path $repoShadersDir "*") -Destination $destShadersDir -Recurse -Force
+    Write-Ok "Synced custom UE 5.5 HLSL shaders (.usf) -> $destShadersDir"
+}
+
+# ============================================================================
 # Step 5: Export Audit Report
 # ============================================================================
 $auditOutPath = Join-Path $CompetitionRoot "audit\sync_config_report.json"
