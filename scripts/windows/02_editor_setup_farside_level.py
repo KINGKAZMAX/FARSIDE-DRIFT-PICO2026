@@ -620,6 +620,61 @@ def run_setup() -> Dict[str, Any]:
         "global_gravity_z": LUNAR_GRAVITY_Z if gravity_applied else None,
     }
 
+    # 9.5. NASA Artemis / LRO & SpaceX Hard-Vacuum Optical Calibration
+    # Enforce zero atmospheric haze, 12-deg grazing solar terminator shadows, and restrained vacuum fill.
+    optical_cal: Dict[str, Any] = {
+        "benchmark": "NASA Artemis/LRO & SpaceX HLS Vacuum Optical Physics",
+        "disabled_atmosphere_or_fog": [],
+        "calibrated_directional_lights": [],
+        "calibrated_skylights": [],
+    }
+    for act in list(actor_subsys.get_all_level_actors()):
+        if act is None:
+            continue
+        try:
+            cls_name = str(act.get_class().get_name())
+            if cls_name in ("ExponentialHeightFog", "SkyAtmosphere", "AtmosphericFog"):
+                act.set_actor_hidden_in_game(True)
+                try:
+                    root_comp = act.get_editor_property("root_component")
+                    if root_comp is not None:
+                        root_comp.set_visibility(False, True)
+                except Exception:
+                    pass
+                optical_cal["disabled_atmosphere_or_fog"].append(f"{act.get_actor_label()} ({cls_name})")
+            elif cls_name == "DirectionalLight":
+                rot = act.get_actor_rotation()
+                new_rot = unreal.Rotator(pitch=-12.0, yaw=float(rot.yaw), roll=0.0)
+                act.set_actor_rotation(new_rot, False)
+                light_comp = act.get_editor_property("light_component")
+                if light_comp is not None:
+                    try:
+                        light_comp.set_light_color(unreal.LinearColor(1.0, 0.99, 0.97, 1.0))
+                    except Exception:
+                        pass
+                optical_cal["calibrated_directional_lights"].append({
+                    "label": act.get_actor_label(),
+                    "pitch": -12.0,
+                    "yaw": round(float(rot.yaw), 2),
+                })
+            elif cls_name == "SkyLight":
+                light_comp = act.get_editor_property("light_component")
+                if light_comp is not None:
+                    try:
+                        cur_int = float(light_comp.get_editor_property("intensity"))
+                        if cur_int > 0.15:
+                            light_comp.set_intensity(0.12)
+                            optical_cal["calibrated_skylights"].append({
+                                "label": act.get_actor_label(),
+                                "intensity_before": round(cur_int, 3),
+                                "intensity_after": 0.12,
+                            })
+                    except Exception:
+                        pass
+        except Exception as exc:
+            report["notes"].append(f"Optical calibration skipped on actor: {exc}")
+    report["nasa_spacex_optical_calibration"] = optical_cal
+
     # 10. Save /Game/Maps/FarsideDrift_Main & Verify
     save_ok = level_subsys.save_current_level()
     if not save_ok:

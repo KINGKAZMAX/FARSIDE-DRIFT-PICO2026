@@ -126,7 +126,10 @@ local.properties
 *.pfx
 .pico/
 .vibelab/
+.tripo/
 /assets/
+vibelab/assets/
+audit_static_results.json
 pico-cli-auth*
 vibelab/vibelab.local.yaml
 vibelab/*.local.yaml
@@ -136,6 +139,9 @@ figma_boards/previews/
 figma_boards/figma_*.json
 figma_boards/png/
 figma_boards/refs/
+figma_boards/wave2_captures/
+assets_nano3/
+assets_nano3_nasa_spacex/
 
 # ------------------------------------------------------------------------------
 # Logs, Temporary Files, Test Dumps & Scripting Caches

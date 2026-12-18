@@ -1,0 +1,3554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FARSIDE DRIFT 《月背漂流》 — 7-Act Interactive Lunar Cockpit & Space Mailbox</title>
+<style>
+  :root {
+    --bg-void: #03060a;
+    --bg-panel: rgba(9, 15, 23, 0.86);
+    --bg-panel-solid: #0a1018;
+    --bg-card: rgba(16, 25, 38, 0.78);
+    --amber: #f5a623;
+    --amber-hi: #ffc966;
+    --amber-dim: rgba(245, 166, 35, 0.22);
+    --cyan: #38d9e8;
+    --cyan-dim: rgba(56, 217, 232, 0.2);
+    --emerald: #2ee6a6;
+    --emerald-dim: rgba(46, 230, 166, 0.18);
+    --crimson: #ff4b5c;
+    --crimson-dim: rgba(255, 75, 92, 0.22);
+    --text-main: #edf3fa;
+    --text-sub: #9fb1c6;
+    --text-muted: #667990;
+    --border-amber: rgba(245, 166, 35, 0.36);
+    --border-subtle: rgba(159, 177, 198, 0.18);
+    --mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+    --sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Main 3D Viewport Canvas */
+  #spaceCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    z-index: 1;
+  }
+
+  /* Subtle CRT Scanline + Vignette Layer */
+  #scanlines {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.45;
+  }
+
+  #comfortVignette {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(circle at center, transparent 58%, rgba(2, 4, 8, 0.96) 100%);
+    opacity: 0.28;
+    transition: opacity 0.18s ease-out;
+  }
+
+  /* Top Aerospace Telemetry Bar */
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 50px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, rgba(4, 8, 14, 0.94) 0%, rgba(4, 8, 14, 0.58) 100%);
+    border-bottom: 1px solid var(--border-amber);
+    backdrop-filter: blur(8px);
+  }
+
+  .brand-cluster {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--amber-hi);
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+    animation: pulse 2s infinite;
+  }
+  .callsign-chip {
+    font-family: var(--mono); font-size: 11px; color: var(--text-sub);
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(245, 166, 35, 0.09); border: 1px solid rgba(245, 166, 35, 0.25);
+  }
+
+  /* Act Stepper Pills */
+  .act-stepper {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .act-pill {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+    padding: 4px 8px; border-radius: 4px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .act-pill:hover { border-color: var(--amber); color: var(--text-main); }
+  .act-pill.done {
+    background: var(--emerald-dim); border-color: rgba(46, 230, 166, 0.45); color: var(--emerald);
+  }
+  .act-pill.active {
+    background: var(--amber-dim); border-color: var(--amber); color: var(--amber-hi);
+    box-shadow: 0 0 12px rgba(245, 166, 35, 0.25); font-weight: 700;
+  }
+
+  .top-actions {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .btn {
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+    padding: 6px 11px; border-radius: 5px; cursor: pointer;
+    border: 1px solid var(--border-amber);
+    background: rgba(245, 166, 35, 0.12); color: var(--amber-hi);
+    transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: rgba(245, 166, 35, 0.26); border-color: var(--amber-hi); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f5a623 0%, #d97a12 100%);
+    color: #080c12; border-color: #ffd07a; font-weight: 800;
+    box-shadow: 0 0 18px rgba(245, 166, 35, 0.35);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #ffc14d 0%, #ea8a1a 100%); color: #05080c; }
+  .btn-cyan {
+    border-color: rgba(56, 217, 232, 0.5); background: rgba(56, 217, 232, 0.14); color: var(--cyan);
+  }
+  .btn-cyan:hover { background: rgba(56, 217, 232, 0.26); }
+  .btn-emerald {
+    border-color: rgba(46, 230, 166, 0.5); background: rgba(46, 230, 166, 0.15); color: var(--emerald);
+  }
+  .btn-emerald:hover { background: rgba(46, 230, 166, 0.28); }
+  .btn-crimson {
+    border-color: rgba(255, 75, 92, 0.55); background: rgba(255, 75, 92, 0.16); color: #ff8a95;
+  }
+  .btn-crimson:hover { background: rgba(255, 75, 92, 0.3); }
+  .btn-ghost {
+    border-color: var(--border-subtle); background: rgba(255, 255, 255, 0.04); color: var(--text-sub);
+  }
+  .btn-ghost:hover { border-color: var(--amber); color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
+  .btn.active-toggle {
+    background: var(--emerald-dim); border-color: var(--emerald); color: var(--emerald);
+  }
+  .btn.demo-running {
+    background: linear-gradient(135deg, #ff4b5c 0%, #c82333 100%);
+    color: #fff; border-color: #ff8a95;
+    animation: pulseBorder 1.6s infinite;
+  }
+
+  /* 3-Window Curved Spatial HUD Container */
+  .spatial-hud {
+    position: fixed;
+    top: 58px; bottom: 72px; left: 14px; right: 14px;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: 296px minmax(360px, 1fr) 310px;
+    gap: 14px;
+    pointer-events: none;
+    perspective: 1400px;
+    align-items: end;
+  }
+
+  .spatial-window {
+    pointer-events: auto;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-amber);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 201, 102, 0.18);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    position: relative;
+  }
+
+  .spatial-window::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.7;
+  }
+
+  #winLeft {
+    transform: rotateY(8deg); transform-origin: left center;
+    max-height: calc(100vh - 150px);
+    align-self: stretch;
+  }
+  #winCenter {
+    transform: translateZ(0);
+    max-height: 46vh;
+    align-self: end;
+    border-color: rgba(245, 166, 35, 0.45);
+  }
+  #winCenter.tall-mode {
+    max-height: calc(100vh - 150px);
+    align-self: stretch;
+  }
+  #winRight {
+    transform: rotateY(-8deg); transform-origin: right center;
+    max-height: calc(100vh - 150px);
+    align-self: stretch;
+  }
+
+  /* Focus Mode folds side windows cleanly */
+  .focus-mode #winLeft { transform: rotateY(28deg) translateX(-82%) scale(0.92); opacity: 0.25; }
+  .focus-mode #winRight { transform: rotateY(-28deg) translateX(82%) scale(0.92); opacity: 0.25; }
+  .focus-mode #winLeft:hover, .focus-mode #winRight:hover { opacity: 0.95; transform: rotateY(0deg) translateX(0) scale(1); }
+
+  .win-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(245, 166, 35, 0.08);
+    border-bottom: 1px solid rgba(245, 166, 35, 0.24);
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--amber-hi);
+  }
+  .win-tag {
+    font-size: 9px; padding: 2px 6px; border-radius: 3px;
+    background: rgba(56, 217, 232, 0.14); color: var(--cyan);
+    border: 1px solid rgba(56, 217, 232, 0.3);
+  }
+
+  .win-body {
+    padding: 11px 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .win-body::-webkit-scrollbar { width: 5px; }
+  .win-body::-webkit-scrollbar-thumb { background: rgba(245, 166, 35, 0.35); border-radius: 4px; }
+
+  /* Telemetry Readout Grids */
+  .telem-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .telem-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .telem-box {
+    background: rgba(4, 9, 15, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px; padding: 6px 8px;
+  }
+  .telem-lbl {
+    font-family: var(--mono); font-size: 9px; color: var(--text-muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .telem-val {
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    color: var(--amber-hi); font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .telem-val.ok { color: var(--emerald); }
+  .telem-val.warn { color: var(--amber-hi); }
+  .telem-val.crit { color: var(--crimson); }
+  .telem-val.cyan { color: var(--cyan); }
+
+  /* Progress Bars */
+  .bar-track {
+    width: 100%; height: 7px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07); overflow: hidden; margin-top: 4px;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--amber), var(--amber-hi));
+    transition: width 0.12s linear;
+  }
+  .bar-fill.cyan { background: linear-gradient(90deg, #1b9aaa, var(--cyan)); }
+  .bar-fill.emerald { background: linear-gradient(90deg, #19a974, var(--emerald)); }
+  .bar-fill.crimson { background: linear-gradient(90deg, #c92a3b, var(--crimson)); }
+
+  /* Instrument Mini Canvas */
+  #instrumentCanvas {
+    width: 100%; height: 196px; display: block;
+    background: radial-gradient(circle at center, #0c1724 0%, #050a11 100%);
+    border: 1px solid rgba(245, 166, 35, 0.28);
+    border-radius: 8px;
+  }
+
+  /* Interactive Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px; padding: 9px 10px;
+    transition: all 0.18s ease;
+  }
+  .card.clickable { cursor: pointer; }
+  .card.clickable:hover { border-color: var(--amber); background: rgba(245, 166, 35, 0.1); }
+  .card.selected {
+    border-color: var(--amber-hi); background: rgba(245, 166, 35, 0.16);
+    box-shadow: 0 0 14px rgba(245, 166, 35, 0.18);
+  }
+  .card.completed {
+    border-color: rgba(46, 230, 166, 0.55); background: rgba(46, 230, 166, 0.09);
+  }
+
+  .card-title {
+    font-size: 12px; font-weight: 700; color: var(--text-main);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .card-desc {
+    font-size: 11px; color: var(--text-sub); line-height: 1.48; margin-top: 4px;
+  }
+
+  /* Physical Aerospace Switch */
+  .switch-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .aero-switch {
+    background: rgba(5, 10, 17, 0.9);
+    border: 1px solid var(--border-amber);
+    border-radius: 7px; padding: 10px 8px; text-align: center;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .aero-switch:hover { border-color: var(--amber-hi); background: rgba(245, 166, 35, 0.12); }
+  .aero-switch.on {
+    border-color: var(--emerald); background: rgba(46, 230, 166, 0.14);
+    box-shadow: inset 0 0 14px rgba(46, 230, 166, 0.22);
+  }
+  .switch-led {
+    width: 28px; height: 6px; border-radius: 3px; margin: 0 auto 7px;
+    background: #2b3544; transition: all 0.2s;
+  }
+  .aero-switch.on .switch-led { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  .switch-id { font-family: var(--mono); font-size: 10px; color: var(--amber-hi); }
+  .switch-lbl { font-size: 11px; font-weight: 700; margin-top: 3px; }
+
+  /* Right Panel Tabs */
+  .tab-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .tab-btn {
+    padding: 7px 4px; text-align: center; cursor: pointer;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--text-muted); background: transparent; border: none;
+    border-bottom: 2px solid transparent; transition: all 0.18s;
+  }
+  .tab-btn.active { color: var(--amber-hi); border-bottom-color: var(--amber); background: rgba(245, 166, 35, 0.08); }
+
+  .log-entry {
+    font-family: var(--mono); font-size: 10.5px; line-height: 1.45;
+    padding: 5px 7px; border-left: 2px solid var(--amber);
+    background: rgba(255, 255, 255, 0.025); border-radius: 0 4px 4px 0;
+  }
+  .log-entry.warn { border-left-color: var(--crimson); color: #ffb3ba; }
+  .log-entry.ok { border-left-color: var(--emerald); color: #b8fae0; }
+  .log-entry.cyan { border-left-color: var(--cyan); color: #c7f6fb; }
+  .log-time { color: var(--text-muted); margin-right: 5px; }
+
+  /* Space Mailbox Dispatch Lever */
+  .lever-box {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(245, 166, 35, 0.12) 0px,
+      rgba(245, 166, 35, 0.12) 8px,
+      rgba(10, 14, 20, 0.9) 8px,
+      rgba(10, 14, 20, 0.9) 16px
+    );
+    border: 1px solid var(--amber);
+  }
+  .lever-slider {
+    flex: 1; accent-color: var(--amber); cursor: pointer; height: 22px;
+  }
+
+  /* Custom Range Sliders */
+  input[type="range"] {
+    width: 100%; accent-color: var(--amber); cursor: pointer;
+  }
+
+  /* Bottom VR-Safe Subtitle & Control Dock */
+  .bottom-dock {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 66px; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: linear-gradient(0deg, rgba(3, 6, 11, 0.96) 0%, rgba(3, 6, 11, 0.65) 100%);
+    border-top: 1px solid rgba(245, 166, 35, 0.24);
+    backdrop-filter: blur(8px);
+  }
+
+  .subtitle-box {
+    flex: 1; max-width: 820px; margin: 0 auto; text-align: center;
+    padding: 4px 14px;
+  }
+  .sub-speaker {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--amber); text-transform: uppercase;
+  }
+  .sub-speaker.earth { color: var(--emerald); }
+  .sub-speaker.archive { color: var(--cyan); }
+  .sub-zh {
+    font-size: 14px; font-weight: 600; color: #ffffff; margin-top: 2px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+  .sub-en {
+    font-size: 11px; color: var(--text-sub); font-family: var(--mono); margin-top: 1px;
+  }
+
+  .key-hints {
+    font-family: var(--mono); font-size: 10px; color: var(--text-sub);
+    display: flex; gap: 6px; flex-wrap: wrap; max-width: 260px;
+  }
+  .kbd {
+    display: inline-block; padding: 2px 5px; border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--amber-hi); font-weight: 700; font-size: 10px;
+  }
+
+  /* Alert Banner Overlay (Blackout / Touchdown / Auto-Demo) */
+  #centerBanner {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    z-index: 28; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .banner-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(7, 12, 19, 0.9); border: 1px solid var(--amber);
+    color: var(--amber-hi); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    display: none;
+  }
+  .banner-pill.show { display: inline-flex; align-items: center; gap: 8px; }
+  .banner-pill.crimson { border-color: var(--crimson); color: #ff8a95; background: rgba(42, 8, 14, 0.92); }
+  .banner-pill.emerald { border-color: var(--emerald); color: var(--emerald); background: rgba(6, 32, 24, 0.92); }
+  .banner-pill.cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(7, 26, 36, 0.92); }
+
+  /* Crash / Modal Overlay */
+  #modalOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(2, 5, 9, 0.82); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+  }
+  #modalOverlay.show { display: flex; }
+  .modal-card {
+    width: min(560px, 92vw);
+    background: #0a111a; border: 1px solid var(--crimson);
+    border-radius: 12px; padding: 22px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(255, 75, 92, 0.25);
+  }
+  .modal-card.emerald-border {
+    border-color: var(--emerald);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(46, 230, 166, 0.2);
+  }
+  .modal-title {
+    font-family: var(--mono); font-size: 16px; font-weight: 800; letter-spacing: 0.08em;
+    color: var(--crimson); margin-bottom: 10px;
+  }
+  .modal-card.emerald-border .modal-title { color: var(--emerald); }
+  .modal-body { font-size: 13px; color: var(--text-sub); line-height: 1.65; margin-bottom: 18px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+  /* Earth Reply Letter Box */
+  .letter-box {
+    background: rgba(4, 10, 16, 0.92);
+    border: 1px solid rgba(46, 230, 166, 0.45);
+    border-left: 3px solid var(--emerald);
+    border-radius: 7px; padding: 11px 13px;
+    font-size: 12px; line-height: 1.68; color: #e5f5ef;
+  }
+  .letter-meta {
+    font-family: var(--mono); font-size: 10px; color: var(--emerald);
+    margin-bottom: 7px; display: flex; justify-content: space-between;
+    border-bottom: 1px solid rgba(46, 230, 166, 0.2); padding-bottom: 5px;
+  }
+  .letter-addendum {
+    margin: 8px 0; padding: 7px 9px; border-radius: 5px;
+    background: rgba(56, 217, 232, 0.1); border: 1px solid rgba(56, 217, 232, 0.3);
+    color: #c7f6fb; font-size: 11.5px;
+  }
+  .letter-ps {
+    margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(245, 166, 35, 0.35);
+    color: var(--amber-hi); font-style: italic;
+  }
+
+  /* Safety Guard Protocol Buttons */
+  .proto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .proto-card {
+    background: rgba(7, 13, 22, 0.92); border: 1px solid var(--border-subtle);
+    border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .proto-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .proto-card.recommended { border-color: var(--emerald); box-shadow: 0 0 14px rgba(46, 230, 166, 0.22); }
+  .proto-badge {
+    font-family: var(--mono); font-size: 9px; padding: 2px 5px; border-radius: 3px;
+    width: fit-content; background: rgba(245, 166, 35, 0.16); color: var(--amber-hi);
+  }
+  .proto-card.recommended .proto-badge { background: var(--emerald-dim); color: var(--emerald); }
+
+  /* Wave Canvas for Relay Alpha / Beta */
+  .mini-wave-canvas {
+    width: 100%; height: 64px; border-radius: 6px;
+    background: #040910; border: 1px solid rgba(56, 217, 232, 0.35);
+    display: block;
+  }
+
+  /* Intro Splash Overlay */
+  #splashScreen {
+    position: fixed; inset: 0; z-index: 60;
+    background: radial-gradient(circle at 50% 42%, rgba(18, 28, 44, 0.86) 0%, rgba(3, 6, 11, 0.96) 72%);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease;
+  }
+  #splashScreen.hidden { opacity: 0; pointer-events: none; }
+  .splash-panel {
+    width: min(720px, 92vw);
+    background: rgba(9, 15, 24, 0.92);
+    border: 1px solid var(--amber);
+    border-radius: 14px; padding: 30px 34px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 166, 35, 0.15);
+    text-align: center;
+  }
+  .splash-kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .splash-title {
+    font-family: var(--mono); font-size: 42px; font-weight: 900; letter-spacing: 0.16em;
+    color: var(--amber-hi); text-shadow: 0 0 26px rgba(245, 166, 35, 0.45);
+  }
+  .splash-sub { font-size: 17px; color: var(--text-main); margin-top: 4px; letter-spacing: 0.24em; }
+  .splash-desc {
+    font-size: 13px; color: var(--text-sub); line-height: 1.7; margin: 18px auto 22px;
+    max-width: 580px;
+  }
+  .splash-specs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px;
+    text-align: left;
+  }
+  .splash-spec {
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .splash-spec strong { display: block; font-family: var(--mono); font-size: 11px; color: var(--amber-hi); margin-bottom: 3px; }
+  .splash-spec span { font-size: 11px; color: var(--text-sub); }
+  .splash-footer {
+    margin-top: 16px; font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 75, 92, 0.45); }
+    50% { box-shadow: 0 0 24px rgba(255, 75, 92, 0.85); }
+  }
+
+  @media (max-width: 1100px) {
+    .spatial-hud { grid-template-columns: 245px 1fr 255px; gap: 8px; }
+    .act-stepper { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="spaceCanvas"></canvas>
+<div id="scanlines"></div>
+<div id="comfortVignette"></div>
+
+<!-- Top Navigation & Mission Strip -->
+<header class="top-bar">
+  <div class="brand-cluster">
+    <div class="brand-badge"><span class="brand-dot"></span> FARSIDE DRIFT</div>
+    <span class="callsign-chip">暮光四号 DUSK-4 · VESTA-7</span>
+  </div>
+
+  <nav class="act-stepper" id="actStepper" title="点击可直达任意幕次体验">
+    <button class="act-pill active" data-act="1">ACT 1 轨道苏醒</button>
+    <button class="act-pill" data-act="2">ACT 2 黑障漂移</button>
+    <button class="act-pill" data-act="3">ACT 3 手动着陆</button>
+    <button class="act-pill" data-act="4">ACT 4 1/6G EVA</button>
+    <button class="act-pill" data-act="5">ACT 5 太空邮箱</button>
+    <button class="act-pill" data-act="6">ACT 6 地球回信</button>
+    <button class="act-pill" data-act="7">ACT 7 三重终章</button>
+  </nav>
+
+  <div class="top-actions">
+    <button class="btn btn-primary" id="btnAutoDemo" title="一键启动 7 幕全自动路演演示">▶ AUTO-DEMO 路演</button>
+    <button class="btn btn-ghost" id="btnFocusMode" title="专注模式 (快捷键 H) 折收侧翼窗口">专注[H]</button>
+    <button class="btn btn-cyan" id="btnAudioToggle" title="开启/静音 Web Audio 空间合成声场">🔊 声场 ON</button>
+    <button class="btn btn-ghost" id="btnQuickReplay" title="从 Act 1 重新开始">↺ 重玩</button>
+  </div>
+</header>
+
+<!-- Center Dynamic Status Banner -->
+<div id="centerBanner">
+  <div class="banner-pill" id="bannerMain"></div>
+  <div class="banner-pill cyan" id="bannerDemo"></div>
+</div>
+
+<!-- 3-Window Diegetic Spatial HUD -->
+<main class="spatial-hud" id="spatialHud">
+  <!-- Window L (-34 deg): Navball / Landing Radar / EVA Compass / Optical Link -->
+  <section class="spatial-window" id="winLeft">
+    <div class="win-header">
+      <span id="winLeftTitle">WIN-L // 3D 姿态球 NAVBALL</span>
+      <span class="win-tag" id="winLeftTag">-34° · 1.25m</span>
+    </div>
+    <div class="win-body">
+      <canvas id="instrumentCanvas" width="272" height="196"></canvas>
+      <div id="winLeftContent"></div>
+    </div>
+  </section>
+
+  <!-- Window C (0 deg): Main Avionics Telemetry & Active Act Console -->
+  <section class="spatial-window" id="winCenter">
+    <div class="win-header">
+      <span id="winCenterTitle">WIN-C // 暮光四号主控遥测 · ACT 01</span>
+      <span class="win-tag" id="winCenterTag">CP_01_ORBIT_WAKE</span>
+    </div>
+    <div class="win-body">
+      <div class="telem-grid" id="telemStrip"></div>
+      <div id="winCenterContent"></div>
+    </div>
+  </section>
+
+  <!-- Window R (+34 deg): Mission Log / Lunar Evidence / Atomic Save & Comfort -->
+  <section class="spatial-window" id="winRight">
+    <div class="win-header">
+      <span>WIN-R // 档案 · 证物 · 原子存档</span>
+      <span class="win-tag">+34° · 1.25m</span>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="log">遥测日志</button>
+      <button class="tab-btn" data-tab="evidence">证物 <span id="evdCountBadge">0/3</span></button>
+      <button class="tab-btn" data-tab="system">存档/舒适</button>
+    </div>
+    <div class="win-body" id="winRightBody"></div>
+  </section>
+</main>
+
+<!-- Bottom VR-Safe Bilingual Subtitle & Controls Bar -->
+<footer class="bottom-dock">
+  <div class="key-hints" id="keyHints">
+    <span><span class="kbd">WASD</span> 姿态/移动</span>
+    <span><span class="kbd">SPACE</span> 反推/跃起</span>
+    <span><span class="kbd">T</span> SAS</span>
+    <span><span class="kbd">H</span> 专注</span>
+  </div>
+  <div class="subtitle-box">
+    <div class="sub-speaker" id="subSpeaker">VESTA-7 // ONBOARD AVIONICS</div>
+    <div class="sub-zh" id="subZh">休眠结束。欢迎回到近月轨道，月背一号。</div>
+    <div class="sub-en" id="subEn">Hibernation ended. Welcome back to lunar orbit, Farside-1.</div>
+  </div>
+  <div style="text-align:right; font-family:var(--mono); font-size:10px; color:var(--text-muted); min-width:210px;">
+    <div>SELENE-09 · OUTPOST 04</div>
+    <div id="clockReadout" style="color:var(--amber);">MET 00:00.0 · 100% OFFLINE</div>
+  </div>
+</footer>
+
+<!-- Modal Overlay for CrashRetry / Save Recovery -->
+<div id="modalOverlay">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Launch Splash Screen -->
+<div id="splashScreen">
+  <div class="splash-panel">
+    <div class="splash-kicker">PICO SPACE PROGRAM 2026 · CHINA REGION · INTERACTIVE WEB PREVIEW</div>
+    <div class="splash-title">FARSIDE DRIFT</div>
+    <div class="splash-sub">月 背 漂 流</div>
+    <p class="splash-desc">
+      单人载人着陆器 <strong>暮光四号（Dusk-4）</strong> 在月球背面进入无线电黑障。<br/>
+      亲手操控冷气姿态推进与反推着陆，在 1/6G 艾特肯脊前哨站修复三座轨道中继，通过标志性<strong>「太空邮箱」</strong>跨越 384,400 km（<strong>T+1.28s</strong> 单程光行时）向地球发出证物与附言，并在延迟回信后抉择你的终章。
+    </p>
+    <div class="splash-specs">
+      <div class="splash-spec">
+        <strong>7 幕完整可玩闭环</strong>
+        <span>轨道苏醒 → 黑障漂移 → 手动着陆(≤4.5m/s) → 1/6G EVA → 太空邮箱 → 地球回信 → 3 结局</span>
+      </div>
+      <div class="splash-spec">
+        <strong>程序化 3D 渲染 + 合成声场</strong>
+        <span>纯 HTML5 Canvas 3D 星空/月背环形山/地出演出 + 实时 Web Audio 真空传导音频，零外部依赖</span>
+      </div>
+      <div class="splash-spec">
+        <strong>原子存档 + 自动路演模式</strong>
+        <span>LocalStorage <code>.tmp + CRC32 + .bak</code> 自愈存档，一键开启 7 幕 Auto-Demo 舞台演示</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnStartManual" style="padding:10px 22px; font-size:13px;">🚀 进入暮光四号座舱（手动试玩）</button>
+      <button class="btn btn-cyan" id="btnStartAuto" style="padding:10px 20px; font-size:13px;">▶ 一键开启 7 幕 AUTO-DEMO 路演</button>
+      <button class="btn btn-emerald" id="btnContinueSave" style="padding:10px 18px; font-size:13px; display:none;">↻ 读取原子存档继续</button>
+    </div>
+    <div class="splash-footer">
+      原创披露：升级自第十三届国赛三等奖《望宇逐月 Cosmic Embodiment》(证书号 2025238693, 蔡智鑫第一作者) · 本页为浏览器离线实机交互原型，UE 5.5 Win64/PICO 4 Ultra 构建标注为 [PENDING WINDOWS EXECUTION / HEADSET TEST]
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. CANONICAL NARRATIVE DATA (100% synced with Docs 01 & 02)
+     ========================================================================= */
+  const EVIDENCE_DATA = [
+    {
+      id: 'EVD-01',
+      nameZh: '黑匣子微震频谱磁芯',
+      nameEn: 'Seismic Black-Box Core',
+      loc: 'BP_Mining_Station 钻探控制台',
+      x: -52, y: -38,
+      descZh: '记录着艾特肯盆地下方 14 公里处的周期性极低频微震回波——一处史前熔岩管空腔在潮汐应力下规律呼吸般的微弱共振，证实该区域具备天然辐射屏蔽地质结构。',
+      descEn: 'Periodic ultra-low-frequency seismic echoes 14 km beneath Aitken rim—a primordial lava-tube cavity resonating under lunar tidal stress.',
+      attachZh: '[附件 #01] 深层空腔潮汐微震谱 · 确认艾特肯脊具备天然辐射屏蔽地质结构。'
+    },
+    {
+      id: 'EVD-02',
+      nameZh: '封存气闸舱交接日志',
+      nameEn: 'Sealed Airlock Handover Log',
+      loc: 'BP_Lunar_Roving_Vehicle 尾部工具舱',
+      x: 56, y: -24,
+      descZh: '前任值守员留下的磁带日志：半年前日冕物质抛射烧毁旧中继网，返航燃料仅够人员净重撤离，他们将样本封入冷凝槽并留字：「愿后来者修好这只邮箱。」',
+      descEn: 'Prior crew magnetic log: a CME fried the old relay array; ascent mass forced them to seal cores with one note: "May the next visitor mend the mailbox."',
+      attachZh: '[附件 #02] 前哨站紧急封存交接记录 · 证实撤离窗质量约束与旧中继烧毁成因。'
+    },
+    {
+      id: 'EVD-03',
+      nameZh: '原初太阳风氦晶样本舱',
+      nameEn: 'Primordial Solar-Wind Helium Capsule',
+      loc: 'BP_Power_Generator 低温冷凝主槽',
+      x: -16, y: 58,
+      descZh: '双层真空钛筒内的月背深层岩屑晶核，四十亿年不受地球磁尾干扰，完整封存早期太阳风同位素指纹；主动低温锁仅剩最后 72 小时余电。',
+      descEn: 'Vacuum-sealed titanium canister preserving 4-billion-year primordial solar-wind isotopes shielded from Earth magnetotail; 72h cryo-lock remaining.',
+      attachZh: '[附件 #03] 四十亿年太阳风同位素样本遥测 · 极高科研价值，主动低温锁仅余 72 小时。'
+    }
+  ];
+
+  const STANCE_DATA = {
+    RETURN: {
+      id: 'RETURN',
+      titleZh: '【请求紧急返航窗口】',
+      titleEn: 'REQUEST EMERGENCY RETURN WINDOW',
+      previewZh: '“暮光四号结构完整，但我单人无力维持前哨越冬。请家园台根据现有燃料为我解算单程近月返航烧蚀曲线，我必须活着回家。”',
+      replySender: '家园台 · 周岚 (HOME-BASE // ZHOU LAN)',
+      replyLeadZh: '月背一号，收到你的来信。听着——没有人比你的生命更重要。轨道动力学组已经把应急返航曲线写入了你的中控窗：抛弃外部科学挂架与多余配重，你的暮光四号还剩足够冲出艾特肯重力井并切入近月安全对接轨的推进剂。',
+      replyTailZh: '返航窗口将在九十秒后打开。一旦升空越过晨昏线，地球就会重新出现在你的正前方，我们会一路牵引你回来。',
+      replySignZh: '回家吧，林。家园台一直在频率上等你。',
+      recEnding: 'A'
+    },
+    STAY: {
+      id: 'STAY',
+      titleZh: '【申请启动越冬留守协议】',
+      titleEn: 'REQUEST FARSIDE WINTER-OVER WATCH',
+      previewZh: '“三座中继已重新点亮，前哨站越冬电源仍可重启。若现在弃站撤离，这片月背与样本将再次陷入黑暗。请批准我留守艾特肯脊，等待下一艘补给舰。”',
+      replySender: '家园台 · 周岚 & 深空联合任务组 (HOME-BASE // JOINT OPS)',
+      replyLeadZh: '月背一号，你在电文里的坚持让整个测控厅沉默了足足一分钟。我们核对了前哨站刚传回的电力遥测——主堆冷却回路完好，只要你手动接通越冬核电微网，艾特肯脊不仅能保住全部冷凝样本，还能维持整整十八个月的宜居加压与全天候对地通信。',
+      replyTailZh: '下一艘无人补给与接替飞船「嫦娥-拾遗号」已提前排入六周后的地月转移窗口。如果你确认留下，你就是人类历史上第一位在月球背面独自点亮过冬灯火的守望者。',
+      replySignZh: '别关掉太空邮箱。从今天起，地球每天都会给你写信。',
+      recEnding: 'B'
+    },
+    DRIFT: {
+      id: 'DRIFT',
+      titleZh: '【启动自主漂流信标方案】',
+      titleEn: 'PROPOSE AUTONOMOUS DRIFT BEACON',
+      previewZh: '“推进剂不足以同时把我和全部样本带回地面。我提议将封装样本与全量遥测射入地月转移轨，自己则进入低功耗近月停泊轨化作活体信标，为后来的救援船指路。”',
+      replySender: '家园台 · 周岚 (HOME-BASE // ZHOU LAN)',
+      replyLeadZh: '林，我本来想直接否决你的方案——这太冒险了。但轨道力学组跑完了三轮蒙特卡洛验算，结果显示你是对的：把满载月面证物的转移舱以高椭圆轨弹射回地球，同时让暮光四号切入高度四百公里的近月极轨低功耗滑行，每两小时就会绕出月背阴影一次，再也不受通信黑障阻隔。',
+      replyTailZh: '远轨道救援驳船已在月球门户站加注完毕，只需四十八小时就能与你的漂流轨道交会。这四十八小时里，你会是月球上空最安静也最明亮的一颗人造星辰。',
+      replySignZh: '保持信标长鸣，我们正在来接你的路上。',
+      recEnding: 'C'
+    }
+  };
+
+  const POSTSCRIPT_DATA = [
+    {
+      id: 'PS_FAMILY',
+      toZh: '致地球上的家人',
+      textZh: '「月亮背面看不见地球，也看不见灯火。但我记得客厅窗台那盏暖黄的灯——等我穿过阴影区，第一眼就找那颗蓝色的星。」',
+      echoZh: '「另外，你家里人托我转告：客厅窗台那盏灯，他们今天晚上不会关。」'
+    },
+    {
+      id: 'PS_CONTROL',
+      toZh: '致周岚与家园台',
+      textZh: '「周姐，当年在模拟器里你总笑我降落太狠。刚才那次手动反推，我把垂直速度压在了三米以内——算我及格了吧？」',
+      echoZh: '「顺便说一句——刚才那次手动着陆的遥测我看了，完美及格，算你赢了。」'
+    },
+    {
+      id: 'PS_FUTURE',
+      toZh: '致下一位抵达月背的人',
+      textZh: '「如果你以后在这里读到这封信的存档：三座中继已经校好，充氧桩还留着气。别怕月背的安静，你不是第一个在这里听见自己心跳的人。」',
+      echoZh: '「你留给后来者的那句话，我们已刻进艾特肯脊永久航行日志的第一页。」'
+    }
+  ];
+
+  const ADDENDUM_TEXT = {
+    0: '注：本次未收到前哨站科学载荷数据包，指挥部仅基于你的飞船遥测做出安全评估。',
+    partial: '注：你传回的月面证物已由深空科学组紧急解码，证实艾特肯脊封存记录并非误报，你的徒步搜集挽救了关键一手资料。',
+    full: '注：全部三份月面证物——深层熔岩管微震谱、旧班组交接日志与四十亿年太阳风氦晶遥测——已完整入库！科学委员会将此次发现定级为最高优先级，整个测控大厅刚刚为你鼓掌。'
+  };
+
+  const RELAY_NODES = [
+    { id: 'RELAY_ALPHA', labelZh: '节点 Alpha · 发电稳压站', x: -38, y: 42, descZh: '合闸并拖动电压相位滑块使双频波形重合（容差 ±6%）' },
+    { id: 'RELAY_BETA', labelZh: '节点 Beta · 高地定向阵列', x: -48, y: -22, descZh: '旋拧方位/俯仰手轮，听取杂波收敛为 528Hz+792Hz 纯音锁相 L2' },
+    { id: 'RELAY_GAMMA', labelZh: '节点 Gamma · 主信标稳定塔', x: 46, y: -12, descZh: '拆下热烧蚀受损陀螺核心，换装备用核心并顺时针锁紧 90°' }
+  ];
+
+  /* =========================================================================
+     2. CRC32 & ATOMIC LOCALSTORAGE SAVE SYSTEM (.tmp -> CRC -> .bak -> slot)
+     ========================================================================= */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function computeCRC32(str) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc = CRC_TABLE[(crc ^ str.charCodeAt(i)) & 0xFF] ^ (crc >>> 8);
+    }
+    return ((crc ^ 0xFFFFFFFF) >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  const SAVE_KEY = 'farside_drift_slot0';
+  const SAVE_TMP = 'farside_drift_slot0_tmp';
+  const SAVE_BAK = 'farside_drift_slot0_bak';
+
+  /* =========================================================================
+     3. PROCEDURAL WEB AUDIO ENGINE (Zero external files, 100% offline)
+     ========================================================================= */
+  class SpatialAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.master = null;
+      this.noiseBuf = null;
+      this.retroGain = null;
+      this.retroFilter = null;
+      this.retroActive = false;
+      this.harmonicOsc1 = null;
+      this.harmonicOsc2 = null;
+      this.harmonicGain = null;
+      this.staticGain = null;
+      this.staticFilter = null;
+      this.heartbeatTimer = 0;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.42;
+      this.master.connect(this.ctx.destination);
+
+      // Generate reusable 2-second white noise buffer
+      const sr = this.ctx.sampleRate;
+      this.noiseBuf = this.ctx.createBuffer(1, sr * 2, sr);
+      const data = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      // Continuous retro-burn engine loop (throttled via gain)
+      const retroNoise = this.ctx.createBufferSource();
+      retroNoise.buffer = this.noiseBuf; retroNoise.loop = true;
+      const retroSub = this.ctx.createOscillator();
+      retroSub.type = 'sawtooth'; retroSub.frequency.value = 54;
+      this.retroFilter = this.ctx.createBiquadFilter();
+      this.retroFilter.type = 'lowpass'; this.retroFilter.frequency.value = 320;
+      this.retroGain = this.ctx.createGain();
+      this.retroGain.gain.value = 0.0001;
+      retroNoise.connect(this.retroFilter);
+      retroSub.connect(this.retroFilter);
+      this.retroFilter.connect(this.retroGain);
+      this.retroGain.connect(this.master);
+      retroNoise.start(); retroSub.start();
+
+      // Continuous comms static loop
+      const stNoise = this.ctx.createBufferSource();
+      stNoise.buffer = this.noiseBuf; stNoise.loop = true;
+      this.staticFilter = this.ctx.createBiquadFilter();
+      this.staticFilter.type = 'bandpass'; this.staticFilter.frequency.value = 1800; this.staticFilter.Q.value = 1.6;
+      this.staticGain = this.ctx.createGain();
+      this.staticGain.gain.value = 0.0001;
+      stNoise.connect(this.staticFilter);
+      this.staticFilter.connect(this.staticGain);
+      this.staticGain.connect(this.master);
+      stNoise.start();
+    }
+
+    setMuted(m) {
+      this.muted = m;
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(m ? 0 : 0.42, this.ctx.currentTime, 0.04);
+      }
+    }
+
+    playSwitchClick() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(2400, t);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.045);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + 0.06);
+    }
+
+    playPanelHum() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [420, 630].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 2, t + 0.35);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.08, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t); osc.stop(t + 0.48);
+      });
+    }
+
+    playRcsHiss(intensity = 0.7) {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      // Filtered gas valve hiss
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lpf = this.ctx.createBiquadFilter();
+      lpf.type = 'lowpass'; lpf.frequency.value = 1800;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.18 * intensity, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      src.connect(lpf); lpf.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 0.15);
+      // 65Hz hull thump
+      const sub = this.ctx.createOscillator();
+      const sg = this.ctx.createGain();
+      sub.type = 'sine'; sub.frequency.setValueAtTime(68, t);
+      sub.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      sg.gain.setValueAtTime(0.22 * intensity, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      sub.connect(sg); sg.connect(this.master);
+      sub.start(t); sub.stop(t + 0.14);
+    }
+
+    updateRetroRoar(throttle) {
+      if (!this.ctx || !this.retroGain) return;
+      const t = this.ctx.currentTime;
+      const target = this.muted ? 0.0001 : Math.max(0.0001, throttle * 0.42);
+      this.retroGain.gain.setTargetAtTime(target, t, 0.06);
+      this.retroFilter.frequency.setTargetAtTime(140 + throttle * 420, t, 0.08);
+    }
+
+    updateCommsStatic(level) {
+      if (!this.ctx || !this.staticGain) return;
+      const t = this.ctx.currentTime;
+      const target = this.muted ? 0.0001 : Math.max(0.0001, level * 0.22);
+      this.staticGain.gain.setTargetAtTime(target, t, 0.08);
+    }
+
+    playBlackoutDrop() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const bpf = this.ctx.createBiquadFilter();
+      bpf.type = 'bandpass'; bpf.frequency.setValueAtTime(2400, t);
+      bpf.frequency.exponentialRampToValueAtTime(260, t + 0.65);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      src.connect(bpf); bpf.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 0.72);
+    }
+
+    playAirlockDepress() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lpf = this.ctx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(7500, t);
+      lpf.frequency.exponentialRampToValueAtTime(140, t + 1.8);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.9);
+      src.connect(lpf); lpf.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 1.95);
+    }
+
+    playHarmonicTone(accuracy) {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const detune = (1 - accuracy) * 90;
+      [528 + detune, 792 - detune * 0.8].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime((0.06 + accuracy * 0.12) * (i === 0 ? 1 : 0.7), t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t); osc.stop(t + 0.3);
+      });
+    }
+
+    playRelayLockChime() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [528, 660, 792, 1056].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        const st = t + idx * 0.075;
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.16, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.55);
+        osc.connect(g); g.connect(this.master);
+        osc.start(st); osc.stop(st + 0.58);
+      });
+    }
+
+    playLaserDispatch() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      // Mechanical latch thump + optical upward pulse
+      const thud = this.ctx.createOscillator();
+      const tg = this.ctx.createGain();
+      thud.frequency.setValueAtTime(110, t);
+      thud.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+      tg.gain.setValueAtTime(0.35, t);
+      tg.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      thud.connect(tg); tg.connect(this.master);
+      thud.start(t); thud.stop(t + 0.19);
+
+      const beam = this.ctx.createOscillator();
+      const bg = this.ctx.createGain();
+      beam.type = 'sine';
+      beam.frequency.setValueAtTime(320, t + 0.1);
+      beam.frequency.exponentialRampToValueAtTime(2200, t + 1.25);
+      bg.gain.setValueAtTime(0.001, t + 0.1);
+      bg.gain.linearRampToValueAtTime(0.2, t + 0.25);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
+      beam.connect(bg); bg.connect(this.master);
+      beam.start(t + 0.1); beam.stop(t + 1.38);
+    }
+
+    playEarthReplyChime() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      // 3 crisp handshake telemetry pips
+      [1320, 1760, 2093].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        const st = t + i * 0.1;
+        g.gain.setValueAtTime(0.06, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.06);
+        o.connect(g); g.connect(this.master);
+        o.start(st); o.stop(st + 0.07);
+      });
+      // Warm luminous major-9th Earth chord
+      [261.63, 329.63, 392.00, 493.88, 587.33].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const st = t + 0.35 + i * 0.05;
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.11, st + 0.18);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 2.4);
+        o.connect(g); g.connect(this.master);
+        o.start(st); o.stop(st + 2.45);
+      });
+    }
+
+    playHeartbeat() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [0, 0.24].forEach((off, idx) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(idx === 0 ? 64 : 52, t + off);
+        o.frequency.exponentialRampToValueAtTime(34, t + off + 0.14);
+        g.gain.setValueAtTime(idx === 0 ? 0.18 : 0.12, t + off);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.16);
+        o.connect(g); g.connect(this.master);
+        o.start(t + off); o.stop(t + off + 0.18);
+      });
+    }
+
+    playFloodlightBoom(idx = 0) {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(95 + idx * 14, t);
+      o.frequency.exponentialRampToValueAtTime(48, t + 0.35);
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.42);
+    }
+
+    playImpactCrash() {
+      this.init(); if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lpf = this.ctx.createBiquadFilter();
+      lpf.type = 'lowpass'; lpf.frequency.value = 420;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.55, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+      src.connect(lpf); lpf.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 0.68);
+    }
+
+    playBeaconPing() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 988;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.48);
+    }
+  }
+
+  const audio = new SpatialAudioEngine();
+
+  /* =========================================================================
+     4. MASTER GAME STATE
+     ========================================================================= */
+  const state = {
+    act: 1,
+    checkpoint: 'CP_01_ORBIT_WAKE',
+    met: 0, // Mission elapsed time in seconds
+    started: false,
+    focusMode: false,
+    rightTab: 'log',
+    comfortPreset: 'balanced', // strong | balanced | subtle | off
+    sasEnabled: false,
+    autoDemo: false,
+    autoDemoTimer: 0,
+    autoDemoSubStep: 0,
+
+    // Act 1 switches
+    swMainBus: false,
+    swHoloArray: false,
+    swAck: false,
+
+    // Act 2 orbital drift & occultation
+    pitch: 8, yaw: -12, roll: 5,
+    pitchRate: 4.8, yawRate: -6.2, rollRate: 2.9,
+    earthElev: 12.0, // degrees above lunar horizon; <=0 means LOS blackout
+    blackoutTriggered: false,
+    stableHoldSec: 0,
+    snrDb: 28.4,
+
+    // Act 3 manual touchdown
+    alt: 1850,      // meters
+    vz: -24.0,      // m/s (negative = descending)
+    vx: 6.2,        // horizontal drift X m/s
+    vy: -4.1,       // horizontal drift Y m/s
+    padX: 32,       // offset from pad meters
+    padY: -22,
+    throttle: 0.22, // 0..1
+    fuel: 64.0,     // %
+    touchdownDone: false,
+    touchdownGrade: '—',
+    touchdownVz: 0,
+    crashed: false,
+    crashCount: 0,
+
+    // Act 4 1/6G EVA & 3-Node Relay Repair
+    evaX: 0, evaY: 0, evaZ: 0, evaVz: 0,
+    evaYaw: 0,
+    o2: 100.0,
+    relays: { RELAY_ALPHA: false, RELAY_BETA: false, RELAY_GAMMA: false },
+    activeRelayId: 'RELAY_ALPHA',
+    alphaBreaker: false,
+    alphaPhase: 24, // target 72 (tolerance ±6)
+    betaAz: 18,     // target 68
+    betaEl: 82,     // target 38
+    gammaRemoved: false,
+    gammaInserted: false,
+    gammaLocked: false,
+    collectedEvidence: [], // ['EVD-01', ...]
+
+    // Act 5 Space Mailbox
+    attachedEvidence: [],
+    selectedStance: null, // 'RETURN' | 'STAY' | 'DRIFT'
+    selectedPostscript: 'PS_FAMILY',
+    leverProgress: 0,
+    txState: 'compose', // compose | transmitting | sent
+    txElapsed: 0,       // tracks T+1.28s light-delay + L2 bounce
+
+    // Act 6 Earth Reply & Branching Choice
+    replyCountdown: 4.5, // dramatic silence seconds
+    replyDecoded: false,
+    safetyGuardOpen: false,
+    chosenEnding: null,  // 'A' | 'B' | 'C'
+
+    // Act 7 Playable Ending Sequences
+    endingActuated: false,
+    endingProgress: 0,   // 0..1 animation
+    endingFloodlights: 0,
+    endingPodReleased: false,
+    endingBeaconTimer: 0,
+    unlockedEndings: [], // ['A','B','C']
+
+    // Visual effects & telemetry logs
+    shake: 0,
+    flashColor: null,
+    flashAlpha: 0,
+    lastCrc: '--------',
+    lastSaveTime: '未存档',
+    logs: []
+  };
+
+  const keys = Object.create(null);
+
+  /* =========================================================================
+     5. ATOMIC SAVE / LOAD IMPLEMENTATION
+     ========================================================================= */
+  function buildSavePayload() {
+    return {
+      schemaVersion: 1,
+      savedAt: new Date().toISOString(),
+      act: state.act,
+      checkpoint: state.checkpoint,
+      fuel: Number(state.fuel.toFixed(1)),
+      o2: Number(state.o2.toFixed(1)),
+      relays: { ...state.relays },
+      collectedEvidence: [...state.collectedEvidence],
+      attachedEvidence: [...state.attachedEvidence],
+      selectedStance: state.selectedStance,
+      selectedPostscript: state.selectedPostscript,
+      touchdownGrade: state.touchdownGrade,
+      touchdownVz: Number(state.touchdownVz.toFixed(2)),
+      unlockedEndings: [...state.unlockedEndings],
+      comfortPreset: state.comfortPreset,
+      sasEnabled: state.sasEnabled
+    };
+  }
+
+  function atomicSave(cpName) {
+    if (cpName) state.checkpoint = cpName;
+    try {
+      const payload = buildSavePayload();
+      const rawJson = JSON.stringify(payload);
+      const crc = computeCRC32(rawJson);
+      const envelope = JSON.stringify({ crc, payload });
+
+      // Step 1: Write staging .tmp
+      localStorage.setItem(SAVE_TMP, envelope);
+      // Step 2: Readback & verify CRC32
+      const verifyTmp = JSON.parse(localStorage.getItem(SAVE_TMP) || '{}');
+      if (!verifyTmp.payload || computeCRC32(JSON.stringify(verifyTmp.payload)) !== verifyTmp.crc) {
+        localStorage.removeItem(SAVE_TMP);
+        addLog('原子存档 .tmp 校验失败，保留既有存档', 'warn');
+        return false;
+      }
+      // Step 3: Backup existing valid primary to .bak
+      const existing = localStorage.getItem(SAVE_KEY);
+      if (existing) localStorage.setItem(SAVE_BAK, existing);
+      // Step 4: Commit primary & clean tmp
+      localStorage.setItem(SAVE_KEY, envelope);
+      localStorage.removeItem(SAVE_TMP);
+
+      state.lastCrc = crc;
+      state.lastSaveTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      addLog(`[ATOMIC SAVE] ${state.checkpoint} · CRC32=0x${crc}`, 'ok');
+      return true;
+    } catch (e) {
+      addLog('LocalStorage 不可用，仅内存保留进度', 'warn');
+      return false;
+    }
+  }
+
+  function readAndValidateSlot(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const env = JSON.parse(raw);
+      if (!env || !env.payload || !env.crc) return null;
+      const calc = computeCRC32(JSON.stringify(env.payload));
+      if (calc !== env.crc) return { corrupt: true, expected: env.crc, got: calc };
+      return { valid: true, crc: env.crc, payload: env.payload };
+    } catch {
+      return { corrupt: true };
+    }
+  }
+
+  function atomicLoad(showRecoveryModal = false) {
+    const primary = readAndValidateSlot(SAVE_KEY);
+    if (primary && primary.valid) {
+      applySavePayload(primary.payload, primary.crc);
+      return { ok: true, source: 'primary', crc: primary.crc };
+    }
+    const backup = readAndValidateSlot(SAVE_BAK);
+    if (backup && backup.valid) {
+      // Self-heal primary from .bak
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ crc: backup.crc, payload: backup.payload }));
+      } catch {}
+      applySavePayload(backup.payload, backup.crc);
+      addLog('[SAVE GUARD] 主存档校验受损，已从 .bak 原子自愈！', 'cyan');
+      if (showRecoveryModal) {
+        showModal(
+          '原子存档自愈成功 // ATOMIC .BAK RECOVERY',
+          `检测到主存档 <code>${SAVE_KEY}</code> 发生截断或 CRC32 校验不匹配。<br/><br/>系统已自动回退至完好备份 <code>${SAVE_BAK}</code>（CRC32: <code>0x${backup.crc}</code>）并完成主槽修复，零进度丢失。`,
+          [{ label: '确认继续任务', cls: 'btn-emerald', onClick: hideModal }],
+          true
+        );
+      }
+      return { ok: true, source: 'backup', crc: backup.crc };
+    }
+    return { ok: false };
+  }
+
+  function applySavePayload(p, crc) {
+    state.checkpoint = p.checkpoint || 'CP_01_ORBIT_WAKE';
+    state.fuel = typeof p.fuel === 'number' ? p.fuel : 64;
+    state.o2 = typeof p.o2 === 'number' ? p.o2 : 100;
+    state.relays = p.relays ? { ...p.relays } : { RELAY_ALPHA: false, RELAY_BETA: false, RELAY_GAMMA: false };
+    state.collectedEvidence = Array.isArray(p.collectedEvidence) ? [...p.collectedEvidence] : [];
+    state.attachedEvidence = Array.isArray(p.attachedEvidence) ? [...p.attachedEvidence] : [];
+    state.selectedStance = p.selectedStance || null;
+    state.selectedPostscript = p.selectedPostscript || 'PS_FAMILY';
+    state.touchdownGrade = p.touchdownGrade || '—';
+    state.touchdownVz = p.touchdownVz || 0;
+    state.unlockedEndings = Array.isArray(p.unlockedEndings) ? [...p.unlockedEndings] : [];
+    state.comfortPreset = p.comfortPreset || 'balanced';
+    state.sasEnabled = !!p.sasEnabled;
+    state.lastCrc = crc || '--------';
+    state.lastSaveTime = p.savedAt ? new Date(p.savedAt).toLocaleTimeString('zh-CN', { hour12: false }) : '已恢复';
+    enterAct(p.act || 1, true);
+  }
+
+  /* =========================================================================
+     6. UI HELPERS, SUBTITLES, LOGS & BANNERS
+     ========================================================================= */
+  const elSubSpeaker = document.getElementById('subSpeaker');
+  const elSubZh = document.getElementById('subZh');
+  const elSubEn = document.getElementById('subEn');
+  const elBannerMain = document.getElementById('bannerMain');
+  const elBannerDemo = document.getElementById('bannerDemo');
+  const elWinLeftTitle = document.getElementById('winLeftTitle');
+  const elWinLeftContent = document.getElementById('winLeftContent');
+  const elWinCenter = document.getElementById('winCenter');
+  const elWinCenterTitle = document.getElementById('winCenterTitle');
+  const elWinCenterTag = document.getElementById('winCenterTag');
+  const elTelemStrip = document.getElementById('telemStrip');
+  const elWinCenterContent = document.getElementById('winCenterContent');
+  const elWinRightBody = document.getElementById('winRightBody');
+  const elEvdCountBadge = document.getElementById('evdCountBadge');
+  const elKeyHints = document.getElementById('keyHints');
+
+  function setSubtitle(speaker, zh, en, cls = '') {
+    elSubSpeaker.textContent = speaker;
+    elSubSpeaker.className = 'sub-speaker ' + cls;
+    elSubZh.textContent = zh;
+    elSubEn.textContent = en;
+  }
+
+  function setBanner(text, cls = '') {
+    if (!text) {
+      elBannerMain.className = 'banner-pill';
+      elBannerMain.textContent = '';
+      return;
+    }
+    elBannerMain.textContent = text;
+    elBannerMain.className = 'banner-pill show ' + cls;
+  }
+
+  function addLog(msg, cls = '') {
+    const mm = String(Math.floor(state.met / 60)).padStart(2, '0');
+    const ss = String(Math.floor(state.met % 60)).padStart(2, '0');
+    state.logs.unshift({ time: `${mm}:${ss}`, msg, cls });
+    if (state.logs.length > 48) state.logs.pop();
+    if (state.rightTab === 'log') renderRightPanel();
+  }
+
+  function showModal(title, htmlBody, actions, isEmerald = false) {
+    const ov = document.getElementById('modalOverlay');
+    const card = document.getElementById('modalCard');
+    card.className = 'modal-card' + (isEmerald ? ' emerald-border' : '');
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = htmlBody;
+    const actBox = document.getElementById('modalActions');
+    actBox.innerHTML = '';
+    actions.forEach(a => {
+      const b = document.createElement('button');
+      b.className = 'btn ' + (a.cls || '');
+      b.textContent = a.label;
+      b.onclick = a.onClick;
+      actBox.appendChild(b);
+    });
+    ov.classList.add('show');
+  }
+
+  function hideModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  /* =========================================================================
+     7. ACT TRANSITIONS & STATE INITIALIZATION
+     ========================================================================= */
+  const ACT_TITLES = {
+    1: 'ACT 01 // 轨道苏醒与座舱遥测',
+    2: 'ACT 02 // 惯性漂移与月背黑障',
+    3: 'ACT 03 // 手动反推制动与月面软着陆',
+    4: 'ACT 04 // 1/6G 低重力 EVA 与三节点中继修复',
+    5: 'ACT 05 // 太空邮箱证物筛选与 T+1.28s 发射',
+    6: 'ACT 06 // 地球延迟回信与终章协议抉择',
+    7: 'ACT 07 // 终章演算与任务归档'
+  };
+
+  function enterAct(actNum, silentLoad = false) {
+    state.act = actNum;
+    state.autoDemoSubStep = 0;
+    state.autoDemoTimer = 0;
+    audio.updateRetroRoar(0);
+    audio.updateCommsStatic(0);
+    setBanner('');
+
+    // Update top stepper UI
+    document.querySelectorAll('.act-pill').forEach(p => {
+      const n = Number(p.dataset.act);
+      p.classList.toggle('active', n === actNum);
+      p.classList.toggle('done', n < actNum);
+    });
+
+    elWinCenterTitle.textContent = `WIN-C // ${ACT_TITLES[actNum]}`;
+    elWinCenter.classList.toggle('tall-mode', actNum >= 5);
+
+    if (actNum === 1) {
+      state.checkpoint = 'CP_01_ORBIT_WAKE';
+      state.swMainBus = false; state.swHoloArray = false; state.swAck = false;
+      state.pitch = 2; state.yaw = -3; state.roll = 1;
+      state.pitchRate = 0.6; state.yawRate = -0.8; state.rollRate = 0.2;
+      state.earthElev = 16; state.snrDb = 31.2;
+      elWinLeftTitle.textContent = 'WIN-L // 3D 姿态球 NAVBALL';
+      setSubtitle('VESTA-7 // ONBOARD AVIONICS', '休眠结束。欢迎回到近月轨道，月背一号。请依次拨动主母线与全息阵列开关。', 'Hibernation ended. Welcome back to lunar orbit, Farside-1. Toggle Main Bus and Holo Array.');
+      elKeyHints.innerHTML = '<span><span class="kbd">点击开关</span> 唤醒座舱</span><span><span class="kbd">H</span> 专注模式</span>';
+      addLog('[ACT 01] 暮光四号休眠唤醒 · 近月轨道 112.4 KM');
+    } else if (actNum === 2) {
+      state.checkpoint = 'CP_02_BLACKOUT_ENTRY';
+      state.pitch = 10; state.yaw = -15; state.roll = 6;
+      state.pitchRate = 4.6; state.yawRate = -6.4; state.rollRate = 2.8;
+      state.earthElev = 9.5; state.blackoutTriggered = false; state.stableHoldSec = 0; state.snrDb = 24.0;
+      elWinLeftTitle.textContent = 'WIN-L // 3D 姿态球 & 阻尼框';
+      setSubtitle('周岚 // HOME-BASE', '月背一号，家园台收到你的二号陀螺告警。推杆力度放轻，用冷气微推把旋转压进绿区！', 'Farside-1, Home-Base reads gyro alert. Damp that spin with short RCS bursts!');
+      setBanner('⚠ GYRO #2 THERMAL SPIKE · ZERO 3-AXIS RATE ≤ 1.5°/s', '');
+      elKeyHints.innerHTML = '<span><span class="kbd">WASD</span> RCS 姿态微推</span><span><span class="kbd">SPACE</span> 全轴阻尼</span><span><span class="kbd">T</span> SAS辅助</span>';
+      addLog('[ACT 02] 姿控陀螺 #2 过热脱机 · 即将切入月球背面黑障', 'warn');
+      if (!silentLoad) atomicSave('CP_02_BLACKOUT_ENTRY');
+    } else if (actNum === 3) {
+      state.checkpoint = 'CP_03_DESCENT_GATE';
+      resetDescentState();
+      elWinLeftTitle.textContent = 'WIN-L // 激光测高与着陆雷达';
+      setSubtitle('VESTA-7 // ONBOARD AVIONICS', '高度 1,850 米。着陆雷达已锁定艾特肯脊四号站信标灯。安全触地阈值 ≤ 4.5 m/s（≤ 2.2 m/s 完美）。', 'Altitude 1,850m. Radar locked on Outpost 04. Safe touchdown ≤ 4.5 m/s (≤ 2.2 m/s optimal).');
+      setBanner('MANUAL RETRO-BURN · SAFE TOUCHDOWN ≤ 4.5 m/s', '');
+      elKeyHints.innerHTML = '<span><span class="kbd">W/SPACE</span> 加大反推</span><span><span class="kbd">S</span> 减小</span><span><span class="kbd">A/D</span> 修正横移</span><span><span class="kbd">T</span> SAS</span>';
+      addLog('[ACT 03] 进入艾特肯脊四号下降走廊 · 1,850m 手动反推接管');
+      if (!silentLoad) atomicSave('CP_03_DESCENT_GATE');
+    } else if (actNum === 4) {
+      state.checkpoint = 'CP_04_EVA_START';
+      state.evaX = 0; state.evaY = 0; state.evaZ = 0; state.evaVz = 0; state.evaYaw = 0;
+      state.o2 = 100;
+      if (!silentLoad) {
+        audio.playAirlockDepress();
+      }
+      elWinLeftTitle.textContent = 'WIN-L // EVA 腕部全息罗盘';
+      setSubtitle('VESTA-7 // SUIT LINK', '气闸泄压完成，外部气压为零。欢迎踏上 1/6G 月球背面。修复三座中继并搜集月面证物。', 'Airlock depressurized. Gravity 1/6G. Restore RELAY_ALPHA/BETA/GAMMA and recover evidence.');
+      setBanner('1/6G LUNAR EVA · RESTORE 3 RELAY NODES', 'cyan');
+      elKeyHints.innerHTML = '<span><span class="kbd">WASD</span> 1/6G 行走</span><span><span class="kbd">SPACE</span> 低重跃起</span><span><span class="kbd">点击</span> 快速导航/校准</span>';
+      addLog('[ACT 04] 气闸泄压出舱 · 1/6G 艾特肯脊四号前哨站', 'cyan');
+      if (!silentLoad) atomicSave('CP_04_EVA_START');
+    } else if (actNum === 5) {
+      state.checkpoint = 'CP_05_MAILBOX_READY';
+      // Ensure relays appear completed when jumping directly to Act 5
+      state.relays = { RELAY_ALPHA: true, RELAY_BETA: true, RELAY_GAMMA: true };
+      if (state.collectedEvidence.length === 0 && !silentLoad && state.act === 5) {
+        // Keep authentic 0 if player skipped, or let them inspect/quick-scan inside mailbox note
+      }
+      state.txState = 'compose';
+      state.leverProgress = 0;
+      state.txElapsed = 0;
+      // Auto-mount collected evidence by default for smooth UX (player can toggle any slot)
+      state.attachedEvidence = [...state.collectedEvidence];
+      elWinLeftTitle.textContent = 'WIN-L // L2 光学链路轨图';
+      setSubtitle('VESTA-7 // CORE CABIN', '正前方是「太空邮箱」光学终端。装载证物、选定立场与附言，拉下右侧实体发射闸。', 'Space Mailbox online. Mount evidence, pick stance & postscript, then pull the dispatch lever.');
+      setBanner('SPACE MAILBOX · 384,400 KM · T+1.28s LIGHT DELAY', '');
+      elKeyHints.innerHTML = '<span><span class="kbd">选证物/立场</span> 拼装电文</span><span><span class="kbd">拉动发射闸</span> 激光发射</span>';
+      addLog('[ACT 05] 进入核心舱 · 太空邮箱终端激活 (L2 通道就绪)', 'cyan');
+      if (!silentLoad) atomicSave('CP_05_MAILBOX_READY');
+    } else if (actNum === 6) {
+      state.checkpoint = 'CP_06_EARTH_REPLY';
+      if (!state.selectedStance) state.selectedStance = 'RETURN';
+      state.replyCountdown = 3.8;
+      state.replyDecoded = false;
+      state.safetyGuardOpen = false;
+      elWinLeftTitle.textContent = 'WIN-L // 深空载波解码器';
+      setSubtitle('VESTA-7 // COMMS', '链路静默中。电波往返地月只要 2.56 秒，但在漫长宇宙里，等待另一个人的回答总是显得更久……', 'Carrier quiet. Light crosses Earth and Moon in 2.56s—yet waiting for another voice feels longer...');
+      setBanner('AWAITING DELAYED REPLY FROM EARTH (384,400 KM)...', 'cyan');
+      elKeyHints.innerHTML = '<span><span class="kbd">阅读回信</span> 动态响应证物与附言</span><span><span class="kbd">掀盖执行</span> 择定终章</span>';
+      addLog('[ACT 06] 等待来自 384,400 KM 外的家园台延迟回信……');
+      if (!silentLoad) atomicSave('CP_06_EARTH_REPLY');
+    } else if (actNum === 7) {
+      state.checkpoint = 'CP_07_ENDING';
+      if (!state.chosenEnding) state.chosenEnding = 'A';
+      state.endingActuated = false;
+      state.endingProgress = 0;
+      state.endingFloodlights = 0;
+      state.endingPodReleased = false;
+      elWinLeftTitle.textContent = 'WIN-L // 终章任务遥测';
+      const endNames = { A: '轨道返航 ORBITAL RETURN', B: '月背守望 FARSIDE WATCH', C: '漂流信标 DRIFT BEACON' };
+      setBanner(`PROTOCOL ${state.chosenEnding} ARMED · ${endNames[state.chosenEnding]}`, 'emerald');
+      if (state.chosenEnding === 'A') {
+        setSubtitle('VESTA-7 // ASCENT', '已回到暮光四号座舱。将左侧上升节流阀推满至 100%，点火冲出月背阴影！', 'Back in Dusk-4 cockpit. Push ascent throttle to 100% to clear the lunar shadow!');
+      } else if (state.chosenEnding === 'B') {
+        setSubtitle('VESTA-7 // OUTPOST GRID', '立于前哨站观景主控台。推下越冬核电总闸，为艾特肯脊点亮长明灯火。', 'At Outpost 04 console. Engage the Winter-Over Microgrid master switch.');
+      } else {
+        setSubtitle('VESTA-7 // POLAR DRIFT', '证物转移舱已锁定地月弹射角。按下弹射开关，让暮光四号化作 400km 极轨信标。', 'Evidence transfer pod locked for trans-Earth slingshot. Press Release Pod to initiate polar drift.');
+      }
+      addLog(`[ACT 07] 终章协议 ${state.chosenEnding} 就绪 — ${endNames[state.chosenEnding]}`, 'emerald');
+    }
+
+    elWinCenterTag.textContent = state.checkpoint;
+    renderActUI();
+    renderRightPanel();
+  }
+
+  function resetDescentState() {
+    state.alt = 1850;
+    state.vz = -26.0;
+    state.vx = 5.4;
+    state.vy = -3.6;
+    state.padX = 28;
+    state.padY = -18;
+    state.throttle = 0.25;
+    state.fuel = 64.0;
+    state.touchdownDone = false;
+    state.crashed = false;
+  }
+
+  /* =========================================================================
+     8. RENDER DYNAMIC PANELS (Win-L subinfo, Win-C controls, Win-R tabs)
+     ========================================================================= */
+  function renderActUI() {
+    const a = state.act;
+    elEvdCountBadge.textContent = `${state.collectedEvidence.length}/3`;
+
+    if (a === 1) {
+      elWinLeftContent.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>座舱自检清单</span><span style="color:var(--amber);font-family:var(--mono)">3 项</span></div>
+          <div class="card-desc">
+            1. 拨动主母线开关 <code>SW_MainBus</code><br/>
+            2. 展开三联空间窗 <code>SW_HoloArray</code><br/>
+            3. 点击遥测确认 <code>ACK</code> 触发轨道变轨
+          </div>
+        </div>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;" id="btnRecenter">⌖ 校准坐姿视野眼高 (Recenter)</button>
+      `;
+      document.getElementById('btnRecenter').onclick = () => {
+        audio.playSwitchClick();
+        state.pitch = 0; state.yaw = 0; state.roll = 0;
+        addLog('[CAL] 座舱视野基准已重置 (Local Origin)', 'ok');
+      };
+
+      elWinCenterContent.innerHTML = `
+        <div class="switch-row">
+          <div class="aero-switch ${state.swMainBus ? 'on' : ''}" id="swMainBus">
+            <div class="switch-led"></div>
+            <div class="switch-id">SW_MainBus</div>
+            <div class="switch-lbl">${state.swMainBus ? '主母线已通电' : '拨动主母线'}</div>
+          </div>
+          <div class="aero-switch ${state.swHoloArray ? 'on' : ''}" id="swHoloArray">
+            <div class="switch-led"></div>
+            <div class="switch-id">SW_HoloArray</div>
+            <div class="switch-lbl">${state.swHoloArray ? '全息窗已展开' : '唤醒空间全息窗'}</div>
+          </div>
+          <div class="aero-switch ${state.swAck ? 'on' : ''}" id="swAck">
+            <div class="switch-led"></div>
+            <div class="switch-id">TELEM_ACK</div>
+            <div class="switch-lbl">${state.swAck ? '已确认遥测' : '确认自检进入轨道'}</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="font-size:12px;color:var(--text-sub);">完成三项座舱物理开关操作，或点击右侧直接切入惯性漂移故障。</div>
+          <button class="btn btn-primary" id="btnToAct2" ${state.swMainBus && state.swHoloArray ? '' : 'style="opacity:0.75"'}>切入 Act 2 黑障 →</button>
+        </div>
+      `;
+
+      document.getElementById('swMainBus').onclick = () => {
+        state.swMainBus = true; audio.playSwitchClick();
+        setSubtitle('VESTA-7 // AVIONICS', '主母线通电正常。生命维持正常，推进剂 64%，请唤醒三联空间全息窗。', 'Main Bus nominal. Life support OK, propellant 64%. Deploy spatial displays.');
+        addLog('[SW_MainBus] 主母线已闭合 (28.4V DC)', 'ok');
+        renderActUI();
+      };
+      document.getElementById('swHoloArray').onclick = () => {
+        state.swMainBus = true; state.swHoloArray = true; audio.playPanelHum();
+        setSubtitle('VESTA-7 // AVIONICS', '左翼导航雷达、中控遥测、右翼档案窗已上线。点击 ACK 确认进入月球背面轨道。', 'Left nav radar, center telemetry, and right archive online. Press ACK to proceed.');
+        addLog('[SW_HoloArray] 3+1 空间全息窗口展开就位', 'ok');
+        renderActUI();
+      };
+      document.getElementById('swAck').onclick = () => {
+        state.swMainBus = true; state.swHoloArray = true; state.swAck = true;
+        audio.playSwitchClick();
+        setSubtitle('VESTA-7 // CAUTION', '警告：二号姿态陀螺轴承过热，自动稳定已脱机！飞船开始发生惯性偏航！', 'Caution: Gyro #2 thermal overload. Auto-stabilizer offline. Inertial yaw drift detected!');
+        addLog('[WARN] RCS GYRO #2 THERMAL SPIKE · 切入 Act 02', 'warn');
+        setTimeout(() => { if (state.act === 1) enterAct(2); }, 950);
+        renderActUI();
+      };
+      document.getElementById('btnToAct2').onclick = () => { audio.playSwitchClick(); enterAct(2); };
+    }
+
+    else if (a === 2) {
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">PITCH RATE</div><div class="telem-val" id="valPR">0.0°/s</div></div>
+          <div class="telem-box"><div class="telem-lbl">YAW RATE</div><div class="telem-val" id="valYR">0.0°/s</div></div>
+          <div class="telem-box"><div class="telem-lbl">EARTH ELEV</div><div class="telem-val cyan" id="valEarthEl">9.5°</div></div>
+          <div class="telem-box"><div class="telem-lbl">CORRIDOR LOCK</div><div class="telem-val ok" id="valLockPct">0%</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>RCS 阻尼辅助操控</span><button class="btn ${state.sasEnabled ? 'active-toggle' : 'btn-ghost'}" id="btnSas2" style="padding:3px 7px;">SAS ${state.sasEnabled ? 'ON' : 'OFF'}</button></div>
+          <div class="card-desc">使用键盘 <b>WASD</b> 反向点射或按住 <b>Space</b> 阻尼稳态，把三轴角速度压入 <code>≤ 1.5°/s</code> 绿区保持 2.5 秒。</div>
+        </div>
+      `;
+      document.getElementById('btnSas2').onclick = () => {
+        state.sasEnabled = !state.sasEnabled; audio.playSwitchClick();
+        addLog(`[SAS] 姿态辅助阻尼 ${state.sasEnabled ? '开启' : '关闭'}`, 'cyan');
+        renderActUI();
+      };
+
+      elWinCenterContent.innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" id="btnRcsUp">▲ 俯仰+ (W)</button>
+            <button class="btn" id="btnRcsDown">▼ 俯仰- (S)</button>
+            <button class="btn" id="btnRcsLeft">◀ 左偏航 (A)</button>
+            <button class="btn" id="btnRcsRight">▶ 右偏航 (D)</button>
+            <button class="btn btn-emerald" id="btnRcsDamp">◎ 全轴冷气阻尼 (SPACE)</button>
+          </div>
+          <button class="btn btn-primary" id="btnSkipToAct3">锁定走廊 → Act 3 着陆</button>
+        </div>
+        <div class="telem-box">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;">
+            <span style="color:var(--text-sub);">下降走廊稳态锁定进度（需 |ω| ≤ 1.5°/s）</span>
+            <span id="lockBarTxt" style="color:var(--emerald);">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill emerald" id="lockBarFill" style="width:0%"></div></div>
+        </div>
+      `;
+      const pulse = (dp, dy) => {
+        audio.playRcsHiss(0.8);
+        state.pitchRate += dp; state.yawRate += dy;
+        state.fuel = Math.max(40, state.fuel - 0.15);
+      };
+      document.getElementById('btnRcsUp').onclick = () => pulse(-1.8, 0);
+      document.getElementById('btnRcsDown').onclick = () => pulse(1.8, 0);
+      document.getElementById('btnRcsLeft').onclick = () => pulse(0, 2.0);
+      document.getElementById('btnRcsRight').onclick = () => pulse(0, -2.0);
+      document.getElementById('btnRcsDamp').onclick = () => {
+        audio.playRcsHiss(1.0);
+        state.pitchRate *= 0.45; state.yawRate *= 0.45; state.rollRate *= 0.45;
+        state.fuel = Math.max(40, state.fuel - 0.25);
+      };
+      document.getElementById('btnSkipToAct3').onclick = () => { audio.playSwitchClick(); enterAct(3); };
+    }
+
+    else if (a === 3) {
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">安全垂直阈值</div><div class="telem-val ok">≤ 4.5 m/s</div></div>
+          <div class="telem-box"><div class="telem-lbl">S 级完美着陆</div><div class="telem-val cyan">≤ 2.2 m/s</div></div>
+          <div class="telem-box"><div class="telem-lbl">着陆坪偏距</div><div class="telem-val" id="valPadDist">33 m</div></div>
+          <div class="telem-box"><div class="telem-lbl">水平滑移</div><div class="telem-val" id="valHDrift">6.5 m/s</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>着陆辅助</span><button class="btn ${state.sasEnabled ? 'active-toggle' : 'btn-ghost'}" id="btnSas3" style="padding:3px 7px;">SAS 稳姿 ${state.sasEnabled ? 'ON' : 'OFF'}</button></div>
+          <div class="card-desc">1/6G 月面重力 <code>1.62 m/s²</code>。反推油门 ≈ 28% 可悬停，>40% 强力减速。高度 150m 前提前压低下降速率！</div>
+        </div>
+      `;
+      document.getElementById('btnSas3').onclick = () => {
+        state.sasEnabled = !state.sasEnabled; audio.playSwitchClick(); renderActUI();
+      };
+
+      elWinCenterContent.innerHTML = `
+        <div class="telem-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--amber-hi);">CTRL_ThrottleLever // 主反推节流阀 (W / SPACE 增推 · S 减推)</span>
+            <span id="throttlePctLbl" style="font-family:var(--mono);font-size:14px;font-weight:800;color:var(--amber-hi);">${Math.round(state.throttle * 100)}%</span>
+          </div>
+          <input type="range" id="throttleSlider" min="0" max="100" value="${Math.round(state.throttle * 100)}" />
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:space-between;">
+            <div style="display:flex;gap:6px;">
+              <button class="btn" id="btnThr0">熄火 0%</button>
+              <button class="btn" id="btnThr35">缓降 35%</button>
+              <button class="btn btn-amber" id="btnThr75">强反推 75%</button>
+              <button class="btn btn-crimson" id="btnThr100">满推 100%</button>
+              <button class="btn btn-cyan" id="btnZeroLat">消除横移</button>
+            </div>
+            <button class="btn btn-emerald" id="btnAutoLandAssist">⚡ 自动软着陆</button>
+          </div>
+        </div>
+      `;
+      const sl = document.getElementById('throttleSlider');
+      sl.oninput = () => { state.throttle = Number(sl.value) / 100; };
+      document.getElementById('btnThr0').onclick = () => { state.throttle = 0; sl.value = 0; };
+      document.getElementById('btnThr35').onclick = () => { state.throttle = 0.35; sl.value = 35; };
+      document.getElementById('btnThr75').onclick = () => { state.throttle = 0.75; sl.value = 75; };
+      document.getElementById('btnThr100').onclick = () => { state.throttle = 1.0; sl.value = 100; };
+      document.getElementById('btnZeroLat').onclick = () => {
+        audio.playRcsHiss(0.8); state.vx *= 0.2; state.vy *= 0.2; state.padX *= 0.4; state.padY *= 0.4;
+      };
+      document.getElementById('btnAutoLandAssist').onclick = () => {
+        state.sasEnabled = true; state.vx = 0.2; state.vy = -0.1; state.padX = 1.2; state.padY = -0.8;
+        if (state.alt > 220) { state.alt = 180; state.vz = -11; }
+        state.throttle = 0.58; sl.value = 58;
+        addLog('[SAS] 启动末段自动反推辅助曲线', 'cyan');
+      };
+    }
+
+    else if (a === 4) {
+      const doneRelays = Object.values(state.relays).filter(Boolean).length;
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">SUIT O2 氧气</div><div class="telem-val cyan" id="valEvaO2">${Math.round(state.o2)}%</div></div>
+          <div class="telem-box"><div class="telem-lbl">中继同步</div><div class="telem-val ok">${doneRelays}/3 ONLINE</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${RELAY_NODES.map(r => {
+            const ok = state.relays[r.id];
+            const sel = state.activeRelayId === r.id;
+            return `<div class="card clickable ${ok ? 'completed' : ''} ${sel ? 'selected' : ''}" data-relay="${r.id}" style="padding:7px 9px;">
+              <div class="card-title"><span style="font-family:var(--mono);font-size:11px;">${r.id}</span><span style="font-size:10px;color:${ok ? 'var(--emerald)' : 'var(--amber)'}">${ok ? '● LOCKED' : '○ OFFLINE'}</span></div>
+              <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">${r.labelZh}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <button class="btn btn-cyan" id="btnRefillO2" style="width:100%;justify-content:center;">🫧 接入墙式充氧桩 (O2 → 100%)</button>
+      `;
+
+      elWinLeftContent.querySelectorAll('[data-relay]').forEach(el => {
+        el.onclick = () => {
+          audio.playSwitchClick();
+          state.activeRelayId = el.dataset.relay;
+          const node = RELAY_NODES.find(n => n.id === state.activeRelayId);
+          if (node) { state.evaX = node.x; state.evaY = node.y; }
+          renderActUI();
+        };
+      });
+      document.getElementById('btnRefillO2').onclick = () => {
+        audio.playPanelHum();
+        state.o2 = 100;
+        setSubtitle('VESTA-7 // LIFE SUPPORT', '气密接口已连接，宇航服氧气已恢复至 100%。', 'Umbilical locked. Suit oxygen restored to 100%.');
+        addLog('[O2] 墙式充氧桩补给完毕 · O2=100%', 'cyan');
+        renderActUI();
+      };
+
+      // Active Relay Repair Mini-Console + Evidence Pickup Strip
+      let relayPanelHtml = '';
+      const rid = state.activeRelayId;
+      if (rid === 'RELAY_ALPHA') {
+        const diff = Math.abs(state.alphaPhase - 72);
+        const locked = state.relays.RELAY_ALPHA;
+        relayPanelHtml = `
+          <div class="card ${locked ? 'completed' : ''}">
+            <div class="card-title">
+              <span>⚡ RELAY_ALPHA · 发电稳压相位校准</span>
+              <span id="alphaStatusLbl" style="font-family:var(--mono);font-size:11px;color:${locked ? 'var(--emerald)' : 'var(--amber)'}">${locked ? 'PHASE LOCKED ✓' : `误差 ±${diff}% (目标 ≤6%)`}</span>
+            </div>
+            <canvas id="relayWaveCanvas" class="mini-wave-canvas" width="460" height="64" style="margin:7px 0;"></canvas>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn ${state.alphaBreaker ? 'active-toggle' : ''}" id="btnAlphaBreaker">${state.alphaBreaker ? '✓ 隔离开关已合闸' : '1. 合上隔离闸'}</button>
+              <input type="range" id="slAlphaPhase" min="0" max="100" value="${state.alphaPhase}" ${state.alphaBreaker && !locked ? '' : 'disabled'} />
+              <button class="btn btn-emerald" id="btnAlphaLock" ${state.alphaBreaker && diff <= 6 && !locked ? '' : 'disabled'}>2. 锁相确认</button>
+            </div>
+          </div>
+        `;
+      } else if (rid === 'RELAY_BETA') {
+        const azErr = Math.abs(state.betaAz - 68);
+        const elErr = Math.abs(state.betaEl - 38);
+        const acc = Math.max(0, 1 - (azErr + elErr) / 90);
+        const locked = state.relays.RELAY_BETA;
+        relayPanelHtml = `
+          <div class="card ${locked ? 'completed' : ''}">
+            <div class="card-title">
+              <span>📡 RELAY_BETA · 拉格朗日 L2 谐波定向对准</span>
+              <span id="betaStatusLbl" style="font-family:var(--mono);font-size:11px;color:${locked ? 'var(--emerald)' : 'var(--cyan)'}">${locked ? 'L2 HARMONIC LOCK ✓' : `谐波共振 ${Math.round(acc * 100)}%`}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:7px 0;">
+              <div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--text-sub);display:flex;justify-content:space-between;"><span>方位手轮 AZIMUTH</span><span id="betaAzLbl">${state.betaAz}° (目标 ~68°)</span></div>
+                <input type="range" id="slBetaAz" min="0" max="100" value="${state.betaAz}" ${locked ? 'disabled' : ''} />
+              </div>
+              <div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--text-sub);display:flex;justify-content:space-between;"><span>俯仰手轮 ELEVATION</span><span id="betaElLbl">${state.betaEl}° (目标 ~38°)</span></div>
+                <input type="range" id="slBetaEl" min="0" max="100" value="${state.betaEl}" ${locked ? 'disabled' : ''} />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div class="bar-track" style="flex:1;"><div id="betaBarFill" class="bar-fill ${acc > 0.9 ? 'emerald' : 'cyan'}" style="width:${Math.round(acc * 100)}%"></div></div>
+              <button class="btn btn-emerald" id="btnBetaLock" ${acc >= 0.88 && !locked ? '' : 'disabled'}>锁定 L2 载波</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const locked = state.relays.RELAY_GAMMA;
+        relayPanelHtml = `
+          <div class="card ${locked ? 'completed' : ''}">
+            <div class="card-title">
+              <span>⚙ RELAY_GAMMA · 更换热烧蚀陀螺稳定核心 (SM_Hero_DamagedGyro)</span>
+              <span style="font-family:var(--mono);font-size:11px;color:${locked ? 'var(--emerald)' : 'var(--amber)'}">${locked ? 'GYRO ONLINE ✓' : '待更换模块'}</span>
+            </div>
+            <div class="card-desc" style="margin-bottom:8px;">按序完成三步徒手机械维修，完成三节点全网同步：</div>
+            <div class="switch-row">
+              <button class="btn ${state.gammaRemoved ? 'active-toggle' : ''}" id="btnG1" style="justify-content:center;">1. 拔除烧蚀旧件</button>
+              <button class="btn ${state.gammaInserted ? 'active-toggle' : ''}" id="btnG2" ${state.gammaRemoved ? '' : 'disabled'} style="justify-content:center;">2. 插入备用核心</button>
+              <button class="btn ${state.gammaLocked ? 'active-toggle' : 'btn-emerald'}" id="btnG3" ${state.gammaInserted ? '' : 'disabled'} style="justify-content:center;">3. 顺时针旋紧 90°</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const evdStripHtml = `
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          ${EVIDENCE_DATA.map(ev => {
+            const got = state.collectedEvidence.includes(ev.id);
+            return `<div class="card clickable ${got ? 'completed' : ''}" data-pick-evd="${ev.id}" style="padding:7px 8px;">
+              <div class="card-title"><span style="font-family:var(--mono);font-size:10px;color:${got ? 'var(--emerald)' : 'var(--amber-hi)'}">${ev.id}</span><span style="font-size:10px;">${got ? '✓ 已回收' : '+ 拾取'}</span></div>
+              <div style="font-size:11px;font-weight:700;margin-top:2px;">${ev.nameZh}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;color:var(--text-sub);">中继修复进度: <b>${doneRelays}/3</b> · 月面证物: <b>${state.collectedEvidence.length}/3</b>（影响地球回信）</span>
+          <button class="btn btn-primary" id="btnEnterMailbox" ${doneRelays === 3 ? '' : 'style="opacity:0.75"'}>${doneRelays === 3 ? '🚪 气闸已解锁 → 进入太空邮箱' : '进入核心舱 Act 5 →'}</button>
+        </div>
+      `;
+
+      elWinCenterContent.innerHTML = relayPanelHtml + evdStripHtml;
+
+      // Bind relay minigame controls
+      if (rid === 'RELAY_ALPHA') {
+        drawAlphaWave();
+        const b1 = document.getElementById('btnAlphaBreaker');
+        const sl = document.getElementById('slAlphaPhase');
+        const bl = document.getElementById('btnAlphaLock');
+        b1.onclick = () => { state.alphaBreaker = true; audio.playSwitchClick(); renderActUI(); };
+        sl.oninput = () => {
+          state.alphaPhase = Number(sl.value);
+          const diff = Math.abs(state.alphaPhase - 72);
+          audio.playHarmonicTone(Math.max(0, 1 - diff / 50));
+          drawAlphaWave();
+          const stLbl = document.getElementById('alphaStatusLbl');
+          if (stLbl && !state.relays.RELAY_ALPHA) {
+            stLbl.textContent = `误差 ±${diff}% (目标 ≤6%)`;
+            stLbl.style.color = diff <= 6 ? 'var(--emerald)' : 'var(--amber)';
+          }
+          if (bl) bl.disabled = !(state.alphaBreaker && diff <= 6 && !state.relays.RELAY_ALPHA);
+        };
+        bl.onclick = () => completeRelay('RELAY_ALPHA');
+      } else if (rid === 'RELAY_BETA') {
+        const sAz = document.getElementById('slBetaAz');
+        const sEl = document.getElementById('slBetaEl');
+        const bl = document.getElementById('btnBetaLock');
+        const onChange = () => {
+          state.betaAz = Number(sAz.value); state.betaEl = Number(sEl.value);
+          const acc = Math.max(0, 1 - (Math.abs(state.betaAz - 68) + Math.abs(state.betaEl - 38)) / 90);
+          audio.playHarmonicTone(acc);
+          audio.updateCommsStatic(Math.max(0, 1 - acc) * 0.65);
+          const azL = document.getElementById('betaAzLbl'); if (azL) azL.textContent = `${state.betaAz}° (目标 ~68°)`;
+          const elL = document.getElementById('betaElLbl'); if (elL) elL.textContent = `${state.betaEl}° (目标 ~38°)`;
+          const stL = document.getElementById('betaStatusLbl'); if (stL) stL.textContent = `谐波共振 ${Math.round(acc * 100)}%`;
+          const bf = document.getElementById('betaBarFill');
+          if (bf) {
+            bf.style.width = `${Math.round(acc * 100)}%`;
+            bf.className = 'bar-fill ' + (acc >= 0.88 ? 'emerald' : 'cyan');
+          }
+          if (bl) bl.disabled = !(acc >= 0.88 && !state.relays.RELAY_BETA);
+        };
+        sAz.oninput = onChange; sEl.oninput = onChange;
+        bl.onclick = () => { audio.updateCommsStatic(0); completeRelay('RELAY_BETA'); };
+      } else {
+        document.getElementById('btnG1').onclick = () => { state.gammaRemoved = true; audio.playSwitchClick(); renderActUI(); };
+        document.getElementById('btnG2').onclick = () => { state.gammaInserted = true; audio.playSwitchClick(); renderActUI(); };
+        document.getElementById('btnG3').onclick = () => { state.gammaLocked = true; completeRelay('RELAY_GAMMA'); };
+      }
+
+      elWinCenterContent.querySelectorAll('[data-pick-evd]').forEach(el => {
+        el.onclick = () => collectEvidence(el.dataset.pickEvd);
+      });
+      document.getElementById('btnEnterMailbox').onclick = () => {
+        audio.playSwitchClick();
+        enterAct(5);
+      };
+    }
+
+    else if (a === 5) {
+      const canSend = !!state.selectedStance && state.txState === 'compose';
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">地月单程光行时</div><div class="telem-val cyan">T+1.28 s</div></div>
+          <div class="telem-box"><div class="telem-lbl">往返 RTT + L2</div><div class="telem-val">2.56 s</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>中继路由拓扑</span><span style="color:var(--emerald);font-family:var(--mono)">LOCKED</span></div>
+          <div class="card-desc">
+            <code>OUTPOST-04 (月背)</code><br/>
+            ↳ 窄带光学上行 ➔ <code>LAGRANGE L2</code><br/>
+            ↳ 深空测控折射 ➔ <code>EARTH HOME-BASE</code>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>数据包预览</span><span style="font-family:var(--mono);color:var(--amber)">${state.attachedEvidence.length}/3 证物</span></div>
+          <div class="card-desc">
+            立场：<b>${state.selectedStance ? STANCE_DATA[state.selectedStance].titleZh : '未选择'}</b><br/>
+            附言：<b>${POSTSCRIPT_DATA.find(p => p.id === state.selectedPostscript).toZh}</b>
+          </div>
+        </div>
+      `;
+
+      elWinCenterContent.innerHTML = `
+        <div style="font-family:var(--mono);font-size:10px;color:var(--amber-hi);letter-spacing:0.08em;">01 / 证物装载槽（点击挂载/卸载 · 已装载 ${state.attachedEvidence.length}/3）</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          ${EVIDENCE_DATA.map(ev => {
+            const collected = state.collectedEvidence.includes(ev.id);
+            const attached = state.attachedEvidence.includes(ev.id);
+            return `<div class="card clickable ${attached ? 'selected' : ''}" data-attach="${ev.id}" style="padding:7px 8px;">
+              <div class="card-title">
+                <span style="font-family:var(--mono);font-size:10px;color:${attached ? 'var(--emerald)' : 'var(--amber)'}">${ev.id}</span>
+                <span style="font-size:10px;">${attached ? '✓ 已装槽' : (collected ? '+ 装入' : '+ 远程读取')}</span>
+              </div>
+              <div style="font-size:11px;font-weight:700;margin-top:2px;">${ev.nameZh}</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--amber-hi);letter-spacing:0.08em;margin-top:2px;">02 / 选择本次电文核心立场（决定地球研判方向）</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          ${Object.values(STANCE_DATA).map(st => `
+            <div class="card clickable ${state.selectedStance === st.id ? 'selected' : ''}" data-stance="${st.id}" style="padding:8px;">
+              <div class="card-title" style="font-size:11px;color:var(--amber-hi);">${st.titleZh}</div>
+              <div class="card-desc" style="font-size:10.5px;">${st.previewZh}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--amber-hi);letter-spacing:0.08em;margin-top:2px;">03 / 附加私人寄语（刻入尾帧并触发地球专属回敬）</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          ${POSTSCRIPT_DATA.map(ps => `
+            <div class="card clickable ${state.selectedPostscript === ps.id ? 'selected' : ''}" data-ps="${ps.id}" style="padding:7px 8px;">
+              <div class="card-title" style="font-size:11px;color:var(--cyan);">${ps.toZh}</div>
+              <div class="card-desc" style="font-size:10px;">${ps.textZh}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="lever-box">
+          <div style="min-width:170px;">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--amber-hi);font-weight:700;">04 / 实体发射拉闸</div>
+            <div style="font-size:11px;color:var(--text-sub);">${state.txState === 'transmitting' ? `光学脉冲发射中 T+${state.txElapsed.toFixed(2)}s...` : (canSend ? '向右拉满或点击发射' : '请先选择核心立场')}</div>
+          </div>
+          <input type="range" class="lever-slider" id="dispatchLever" min="0" max="100" value="${state.leverProgress}" ${canSend ? '' : 'disabled'} />
+          <button class="btn btn-primary" id="btnPullDispatch" ${canSend ? '' : 'disabled'}>⚡ 拉闸发射 (T+1.28s)</button>
+        </div>
+      `;
+
+      elWinCenterContent.querySelectorAll('[data-attach]').forEach(el => {
+        el.onclick = () => {
+          audio.playSwitchClick();
+          const id = el.dataset.attach;
+          if (!state.collectedEvidence.includes(id)) state.collectedEvidence.push(id);
+          const idx = state.attachedEvidence.indexOf(id);
+          if (idx >= 0) state.attachedEvidence.splice(idx, 1);
+          else state.attachedEvidence.push(id);
+          renderActUI(); renderRightPanel();
+        };
+      });
+      elWinCenterContent.querySelectorAll('[data-stance]').forEach(el => {
+        el.onclick = () => {
+          audio.playSwitchClick();
+          state.selectedStance = el.dataset.stance;
+          setSubtitle('VESTA-7 // SPACE MAILBOX', '数据包校验通过。请拉下右侧橙黑条纹实体发射闸，把这封信送上 384,400 公里之外。', 'Packet checksum valid. Pull the physical dispatch lever to transmit across 384,400 km.');
+          renderActUI();
+        };
+      });
+      elWinCenterContent.querySelectorAll('[data-ps]').forEach(el => {
+        el.onclick = () => { audio.playSwitchClick(); state.selectedPostscript = el.dataset.ps; renderActUI(); };
+      });
+      const lev = document.getElementById('dispatchLever');
+      if (lev) {
+        lev.oninput = () => {
+          state.leverProgress = Number(lev.value);
+          if (state.leverProgress >= 95 && state.txState === 'compose' && state.selectedStance) {
+            triggerMailboxDispatch();
+          }
+        };
+      }
+      const btnD = document.getElementById('btnPullDispatch');
+      if (btnD) btnD.onclick = () => triggerMailboxDispatch();
+    }
+
+    else if (a === 6) {
+      const st = STANCE_DATA[state.selectedStance || 'RETURN'];
+      const ps = POSTSCRIPT_DATA.find(p => p.id === state.selectedPostscript) || POSTSCRIPT_DATA[0];
+      const evCount = state.attachedEvidence.length;
+      const addendum = evCount === 0 ? ADDENDUM_TEXT[0] : (evCount === 3 ? ADDENDUM_TEXT.full : ADDENDUM_TEXT.partial);
+
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">下行链路状态</div><div class="telem-val ${state.replyDecoded ? 'ok' : 'cyan'}">${state.replyDecoded ? 'DECODED' : 'BUFFERING'}</div></div>
+          <div class="telem-box"><div class="telem-lbl">已传证物评级</div><div class="telem-val">${evCount}/3 ${evCount === 3 ? 'P1' : 'STD'}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>最终自主权协议</span></div>
+          <div class="card-desc">地面回信提供授权建议（绿色光环），但按下哪一枚终章开关，由身处月球背面的你亲自决定。</div>
+        </div>
+      `;
+
+      if (!state.replyDecoded) {
+        elWinCenterContent.innerHTML = `
+          <div class="card" style="text-align:center;padding:22px 14px;">
+            <div style="font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:0.12em;">L2 DEEP-SPACE CARRIER SILENCE</div>
+            <div style="font-size:28px;font-family:var(--mono);font-weight:800;color:var(--amber-hi);margin:8px 0;" id="replyTimerVal">T-${state.replyCountdown.toFixed(1)}s</div>
+            <div style="font-size:12px;color:var(--text-sub);">窄带光学脉冲已折射抵达地球家园台，正在等待人工轨道动力学解算与延迟回信……</div>
+          </div>
+        `;
+      } else {
+        elWinCenterContent.innerHTML = `
+          <div class="letter-box">
+            <div class="letter-meta">
+              <span>FROM: ${st.replySender}</span>
+              <span>DELAY: 00:00:02.56 + OPS COMPUTE</span>
+            </div>
+            <div>「${st.replyLeadZh}</div>
+            <div class="letter-addendum">${addendum}</div>
+            <div>${st.replyTailZh}</div>
+            <div class="letter-ps">${ps.echoZh} —— ${st.replySignZh}」</div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--amber-hi);">选择并执行不可逆终章协议（先掀开安全盖）</span>
+            <button class="btn ${state.safetyGuardOpen ? 'btn-crimson' : 'btn-ghost'}" id="btnSafetyGuard">${state.safetyGuardOpen ? '⚠ 安全盖已掀开（可按下执行）' : '🔒 掀开实体安全盖'}</button>
+          </div>
+
+          <div class="proto-grid">
+            <div class="proto-card ${st.recEnding === 'A' ? 'recommended' : ''}" data-end="A">
+              <span class="proto-badge">${st.recEnding === 'A' ? '★ 地面授权推荐' : '覆写可选'}</span>
+              <div style="font-weight:800;font-size:13px;color:var(--text-main);">结局 A · 轨道返航</div>
+              <div style="font-size:10.5px;color:var(--text-sub);">点燃上升段反推冲出月背阴影，亲历湛蓝地出。</div>
+            </div>
+            <div class="proto-card ${st.recEnding === 'B' ? 'recommended' : ''}" data-end="B">
+              <span class="proto-badge">${st.recEnding === 'B' ? '★ 地面授权推荐' : '覆写可选'}</span>
+              <div style="font-weight:800;font-size:13px;color:var(--text-main);">结局 B · 月背守望</div>
+              <div style="font-size:10.5px;color:var(--text-sub);">合闸重启越冬核电，逐排点亮月背荒原灯塔。</div>
+            </div>
+            <div class="proto-card ${st.recEnding === 'C' ? 'recommended' : ''}" data-end="C">
+              <span class="proto-badge">${st.recEnding === 'C' ? '★ 地面授权推荐' : '覆写可选'}</span>
+              <div style="font-weight:800;font-size:13px;color:var(--text-main);">结局 C · 漂流信标</div>
+              <div style="font-size:10.5px;color:var(--text-sub);">弹射证物舱回地球，切入 400km 极轨长鸣信标。</div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnSafetyGuard').onclick = () => {
+          state.safetyGuardOpen = !state.safetyGuardOpen;
+          audio.playSwitchClick();
+          renderActUI();
+        };
+        elWinCenterContent.querySelectorAll('[data-end]').forEach(el => {
+          el.onclick = () => {
+            if (!state.safetyGuardOpen) {
+              state.safetyGuardOpen = true;
+              audio.playSwitchClick();
+              addLog('[PROTOCOL] 安全盖已自动掀开，再次点击或直接进入终章', 'warn');
+            }
+            state.chosenEnding = el.dataset.end;
+            audio.playSwitchClick();
+            enterAct(7);
+          };
+        });
+      }
+    }
+
+    else if (a === 7) {
+      const endMeta = {
+        A: { title: '结局 A · 轨道返航 (ORBITAL RETURN)', actionLbl: '🔥 推满上升节流阀 100% · 点火返航', desc: '抛离外部配重，冲出艾特肯重力井，越过漆黑晨昏线迎接地球升起。' },
+        B: { title: '结局 B · 月背守望 (FARSIDE WATCH)', actionLbl: '⚡ 推下越冬核电总闸 · 点亮基地', desc: '接通前哨站越冬核电微网，外场泛光灯阵列逐排撕开月背死寂。' },
+        C: { title: '结局 C · 漂流信标 (DRIFT BEACON)', actionLbl: '🛰 弹射证物转移舱 · 启航极轨漂流', desc: '将满载月面证物的银色胶囊送入地月转移轨，自己在 400km 极轨化作明亮人造星辰。' }
+      }[state.chosenEnding || 'A'];
+
+      elWinLeftContent.innerHTML = `
+        <div class="telem-grid-2">
+          <div class="telem-box"><div class="telem-lbl">着陆评级</div><div class="telem-val ok">${state.touchdownGrade} (${state.touchdownVz.toFixed(1)}m/s)</div></div>
+          <div class="telem-box"><div class="telem-lbl">结局图鉴</div><div class="telem-val cyan">${state.unlockedEndings.length}/3 已解锁</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>结局解锁图鉴</span></div>
+          <div class="card-desc" style="font-family:var(--mono);font-size:11px;line-height:1.8;">
+            ${['A', 'B', 'C'].map(k => {
+              const u = state.unlockedEndings.includes(k);
+              const n = k === 'A' ? '轨道返航' : (k === 'B' ? '月背守望' : '漂流信标');
+              return `<span style="color:${u ? 'var(--emerald)' : 'var(--text-muted)'}">${u ? '★' : '☆'} ENDING ${k}: ${n}</span><br/>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      if (!state.endingActuated) {
+        elWinCenterContent.innerHTML = `
+          <div class="card" style="text-align:center;padding:18px;">
+            <div style="font-family:var(--mono);font-size:14px;font-weight:800;color:var(--amber-hi);">${endMeta.title}</div>
+            <div style="font-size:12.5px;color:var(--text-sub);margin:8px 0 14px;">${endMeta.desc}</div>
+            <button class="btn btn-primary" id="btnActuateEnding" style="padding:10px 22px;font-size:13px;">${endMeta.actionLbl}</button>
+          </div>
+        `;
+        document.getElementById('btnActuateEnding').onclick = () => actuateEnding();
+      } else {
+        const done = state.endingProgress >= 0.98;
+        elWinCenterContent.innerHTML = `
+          <div class="card completed">
+            <div class="card-title">
+              <span>${endMeta.title}</span>
+              <span style="font-family:var(--mono);color:var(--emerald);">${done ? 'MISSION ARCHIVED ✓' : `演进中 ${Math.round(state.endingProgress * 100)}%`}</span>
+            </div>
+            <div class="bar-track" style="margin:8px 0;"><div class="bar-fill emerald" style="width:${Math.round(state.endingProgress * 100)}%"></div></div>
+            <div class="telem-grid" style="margin-bottom:10px;">
+              <div class="telem-box"><div class="telem-lbl">触地速度</div><div class="telem-val ok">${state.touchdownVz.toFixed(2)} m/s</div></div>
+              <div class="telem-box"><div class="telem-lbl">提交证物</div><div class="telem-val cyan">${state.attachedEvidence.length}/3</div></div>
+              <div class="telem-box"><div class="telem-lbl">中继锁相</div><div class="telem-val ok">3/3</div></div>
+              <div class="telem-box"><div class="telem-lbl">存档 CRC32</div><div class="telem-val" style="font-size:11px;">0x${state.lastCrc}</div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-emerald" id="btnReplayMailbox">✉ 返回太空邮箱（体验其余结局）</button>
+                <button class="btn btn-cyan" id="btnSwitchOtherEnd">快速体验下一结局 →</button>
+              </div>
+              <button class="btn btn-primary" id="btnFullRestart">↺ 全新二周目重玩</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btnReplayMailbox').onclick = () => { audio.playSwitchClick(); enterAct(5); };
+        document.getElementById('btnSwitchOtherEnd').onclick = () => {
+          audio.playSwitchClick();
+          const order = ['A', 'B', 'C'];
+          state.chosenEnding = order[(order.indexOf(state.chosenEnding) + 1) % 3];
+          enterAct(7);
+        };
+        document.getElementById('btnFullRestart').onclick = () => fullReplay();
+      }
+    }
+  }
+
+  function renderRightPanel() {
+    if (state.rightTab === 'log') {
+      elWinRightBody.innerHTML = state.logs.length
+        ? state.logs.map(l => `<div class="log-entry ${l.cls}"><span class="log-time">[${l.time}]</span>${l.msg}</div>`).join('')
+        : '<div style="font-size:11px;color:var(--text-muted);">等待遥测事件……</div>';
+    } else if (state.rightTab === 'evidence') {
+      elWinRightBody.innerHTML = EVIDENCE_DATA.map(ev => {
+        const got = state.collectedEvidence.includes(ev.id);
+        return `<div class="card ${got ? 'completed' : ''}">
+          <div class="card-title">
+            <span style="font-family:var(--mono);color:${got ? 'var(--emerald)' : 'var(--amber)'}">${ev.id} · ${ev.nameZh}</span>
+            <span style="font-size:10px;">${got ? '已入库' : '未回收'}</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:9.5px;color:var(--cyan);margin-top:2px;">位置: ${ev.loc}</div>
+          <div class="card-desc">${got ? ev.descZh : '在 Act 4 艾特肯脊前哨站 EVA 探索中拾取，装入太空邮箱后将改变地球回信内容。'}</div>
+        </div>`;
+      }).join('');
+    } else {
+      elWinRightBody.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>原子化持久化存档</span><span style="font-family:var(--mono);font-size:10px;color:var(--emerald);">CRC32</span></div>
+          <div class="card-desc" style="font-family:var(--mono);font-size:10.5px;line-height:1.7;">
+            检查点: <b>${state.checkpoint}</b><br/>
+            CRC32: <b style="color:var(--amber-hi);">0x${state.lastCrc}</b><br/>
+            时间: ${state.lastSaveTime}<br/>
+            结局解锁: <b>${state.unlockedEndings.join(', ') || '无'}</b> (${state.unlockedEndings.length}/3)
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-emerald" id="btnManualSave">💾 立即原子存档</button>
+            <button class="btn btn-cyan" id="btnManualLoad">📂 读取存档</button>
+            <button class="btn btn-crimson" id="btnTestCorrupt">🧪 模拟主档损坏→测试 .bak 自愈</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>VR 动态舒适渐晕 (Vignette)</span></div>
+          <div class="card-desc" style="margin-bottom:7px;">随角速度与加速度平滑收缩周边暗角，缓解视觉-前庭冲突。</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+            ${['strong', 'balanced', 'subtle', 'off'].map(p => `
+              <button class="btn ${state.comfortPreset === p ? 'active-toggle' : 'btn-ghost'}" data-vig="${p}" style="justify-content:center;padding:5px 2px;font-size:10px;">${p.toUpperCase()}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>工程诚实边界标注</span></div>
+          <div class="card-desc" style="font-size:10.5px;">
+            本页面为 100% 离线 HTML5 Web 交互演示（实测可运行）；UE 5.5 Win64 编译打包与 PICO 4 Ultra 真机 72/90Hz 实测严格标注为 <code>[PENDING WINDOWS EXECUTION]</code> / <code>[PENDING HEADSET TEST]</code>。
+          </div>
+        </div>
+      `;
+      document.getElementById('btnManualSave').onclick = () => { audio.playSwitchClick(); atomicSave(); renderRightPanel(); };
+      document.getElementById('btnManualLoad').onclick = () => {
+        audio.playSwitchClick();
+        const r = atomicLoad(true);
+        if (!r.ok) addLog('暂无已保存的原子存档槽位', 'warn');
+      };
+      document.getElementById('btnTestCorrupt').onclick = () => {
+        // Ensure both primary and .bak contain a valid CRC32 snapshot even on a clean browser first click
+        const ok1 = atomicSave();
+        try {
+          if (ok1 && !localStorage.getItem(SAVE_BAK)) atomicSave();
+          // Deliberately corrupt primary slot to prove .bak self-healing!
+          localStorage.setItem(SAVE_KEY, '{"crc":"DEADBEEF","payload":{"corrupt":true}}');
+        } catch {
+          addLog('LocalStorage 不可用，无法执行主存档损坏自愈演练', 'warn');
+          return;
+        }
+        addLog('[TEST] 已人为损坏主存档槽，正在触发原子自愈检查……', 'warn');
+        atomicLoad(true);
+        renderRightPanel();
+      };
+      elWinRightBody.querySelectorAll('[data-vig]').forEach(b => {
+        b.onclick = () => { state.comfortPreset = b.dataset.vig; audio.playSwitchClick(); renderRightPanel(); };
+      });
+    }
+  }
+
+  function drawAlphaWave() {
+    const c = document.getElementById('relayWaveCanvas');
+    if (!c) return;
+    const g = c.getContext('2d');
+    const w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.08)';
+    g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+    // Target reference wave (cyan)
+    g.strokeStyle = '#38d9e8'; g.lineWidth = 2; g.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = h / 2 + Math.sin(x * 0.045 + 72 * 0.06) * 20;
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    // Player phase wave (amber or emerald when aligned)
+    const aligned = Math.abs(state.alphaPhase - 72) <= 6;
+    g.strokeStyle = aligned ? '#2ee6a6' : '#f5a623'; g.lineWidth = 2.4; g.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = h / 2 + Math.sin(x * 0.045 + state.alphaPhase * 0.06) * 20;
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+
+  /* =========================================================================
+     9. CORE MISSION INTERACTIONS
+     ========================================================================= */
+  function completeRelay(relayId) {
+    if (state.relays[relayId]) return;
+    state.relays[relayId] = true;
+    audio.playRelayLockChime();
+    const count = Object.values(state.relays).filter(Boolean).length;
+    addLog(`[RELAY] ${relayId} 锁相成功 (${count}/3)`, 'ok');
+    if (count === 1) {
+      setSubtitle('VESTA-7 // RELAY', `${relayId} 已锁相！中继进度：1/3。请继续校准其余中继节点并留意月面证物。`, `${relayId} locked! Progress 1/3. Proceed to remaining nodes and scan for evidence.`);
+      state.activeRelayId = !state.relays.RELAY_BETA ? 'RELAY_BETA' : (!state.relays.RELAY_GAMMA ? 'RELAY_GAMMA' : 'RELAY_ALPHA');
+    } else if (count === 2) {
+      setSubtitle('VESTA-7 // RELAY', `${relayId} 谐波同步确认！中继进度：2/3。还剩最后一座中继塔。`, `${relayId} synchronized! Progress 2/3. One relay node remaining.`);
+      state.activeRelayId = Object.keys(state.relays).find(k => !state.relays[k]) || 'RELAY_GAMMA';
+    } else {
+      setSubtitle('VESTA-7 // RELAY', '三节点全网锁相成功！前哨站主舱气闸已恢复加压，请进入开启「太空邮箱」。', 'All 3 relay nodes synchronized! Outpost 04 main airlock unlocked. Boot the Space Mailbox.');
+      setBanner('3/3 RELAY MESH LOCKED · AIRLOCK UNLOCKED', 'emerald');
+      atomicSave('CP_04_ALL_RELAYS_OK');
+    }
+    renderActUI();
+  }
+
+  function collectEvidence(evId) {
+    if (state.collectedEvidence.includes(evId)) return;
+    state.collectedEvidence.push(evId);
+    audio.playRelayLockChime();
+    const ev = EVIDENCE_DATA.find(e => e.id === evId);
+    addLog(`[EVIDENCE] 已回收 ${ev.id} ${ev.nameZh}`, 'cyan');
+    setSubtitle('ARCHIVE // 前哨证物扫描', `已回收 ${ev.id}《${ev.nameZh}》：${ev.descZh.slice(0, 48)}……`, `Recovered ${ev.id} (${ev.nameEn}). Added to Space Mailbox payload.`, 'archive');
+    renderActUI();
+    renderRightPanel();
+  }
+
+  function triggerMailboxDispatch() {
+    if (!state.selectedStance || state.txState !== 'compose') return;
+    state.txState = 'transmitting';
+    state.leverProgress = 100;
+    state.txElapsed = 0;
+    audio.playLaserDispatch();
+    setSubtitle('VESTA-7 // OPTICAL UPLINK', '光学脉冲已离站！正以光速跨越 384,400 km（T+1.28s 单程光行时）经拉格朗日 L2 折返发往地球！', 'Optical burst away! Crossing 384,400 km (T+1.28s one-way light delay) via Lagrange L2 to Earth!');
+    setBanner('LASER UPLINK ACTIVE · T+1.28s LIGHT-TIME PROPAGATION', 'cyan');
+    addLog(`[SPACE MAILBOX] 窄带激光发射 · 立场=${state.selectedStance} · 证物=${state.attachedEvidence.length}/3`, 'ok');
+    atomicSave('CP_05_PACKET_SENT');
+    renderActUI();
+  }
+
+  function actuateEnding() {
+    if (state.endingActuated) return;
+    state.endingActuated = true;
+    state.endingProgress = 0;
+    const e = state.chosenEnding || 'A';
+    if (!state.unlockedEndings.includes(e)) state.unlockedEndings.push(e);
+
+    if (e === 'A') {
+      audio.updateRetroRoar(0.85);
+      setSubtitle('VESTA-7 // ASCENT', '外部配重已抛离。上升段主引擎点火——艾特肯脊四号站，再见。', 'External ballast jettisoned. Ascent engine ignition—goodbye, Outpost 04.');
+      addLog('[END A] 轨道返航上升引擎点火 · 正在越过晨昏线', 'ok');
+    } else if (e === 'B') {
+      audio.playFloodlightBoom(0);
+      setSubtitle('VESTA-7 // WINTER-OVER', '越冬核电微网已并网。冷凝样本槽供电恢复无限期维持，外场泛光灯逐排点亮！', 'Winter-over microgrid online. Exterior floodlight array energizing across Aitken-Ridge!');
+      addLog('[END B] 艾特肯脊越冬微网并网 · 泛光灯阵逐排启动', 'ok');
+    } else {
+      audio.playLaserDispatch();
+      state.endingPodReleased = true;
+      setSubtitle('VESTA-7 // DRIFT BEACON', '证物转移舱解锁弹射！地月转移轨偏差 < 0.01°——暮光四号切入 400km 近月极轨漂流。', 'Evidence transfer pod released! Dusk-4 entering 400 km polar drift orbit.');
+      addLog('[END C] 证物舱弹射入轨 · 暮光四号切入 400km 漂流信标', 'ok');
+    }
+    atomicSave(`CP_07_ENDING_${e}`);
+    renderActUI();
+    renderRightPanel();
+  }
+
+  function triggerLandingOutcome() {
+    if (state.touchdownDone || state.crashed) return;
+    const speed = Math.abs(state.vz);
+    const hSpeed = Math.hypot(state.vx, state.vy);
+    audio.updateRetroRoar(0);
+
+    if (speed > 4.5 || hSpeed > 4.2) {
+      state.crashed = true;
+      state.crashCount++;
+      state.shake = 1.0;
+      state.flashColor = 'rgba(255,75,92,0.45)'; state.flashAlpha = 0.85;
+      audio.playImpactCrash();
+      addLog(`[CRASH] 着陆过载！垂直速度 ${speed.toFixed(2)} m/s (>4.5 m/s) · 触发 3 秒回滚诊断`, 'warn');
+      showModal(
+        '着陆结构过载 // GEAR IMPACT OVERLOAD',
+        `触地垂直速度 <b>${speed.toFixed(2)} m/s</b>（安全阈值 <code>≤ 4.5 m/s</code>），水平滑移 <b>${hSpeed.toFixed(2)} m/s</b>。<br/><br/>
+        <b>诊断建议</b>：在高度 150 米之前提前拉大左手反推节流阀至 65%–85%，并点击「消除横移」或开启 <b>SAS 稳姿辅助</b>。<br/>
+        零地图重载，3 秒无痛回滚至检查点 <code>CP_03_DESCENT_GATE</code>。`,
+        [
+          {
+            label: '↺ 3 秒无痛回滚下降门 (Retry)',
+            cls: 'btn-primary',
+            onClick: () => { hideModal(); resetDescentState(); renderActUI(); }
+          },
+          {
+            label: '🛡 开启 SAS 辅助并重试',
+            cls: 'btn-emerald',
+            onClick: () => { state.sasEnabled = true; hideModal(); resetDescentState(); renderActUI(); }
+          }
+        ]
+      );
+      return;
+    }
+
+    // Safe Touchdown!
+    state.touchdownDone = true;
+    state.touchdownVz = speed;
+    state.touchdownGrade = speed <= 2.2 ? 'S' : (speed <= 3.5 ? 'A' : 'B');
+    state.alt = 0; state.vz = 0; state.vx = 0; state.vy = 0; state.throttle = 0;
+    state.flashColor = 'rgba(46,230,166,0.35)'; state.flashAlpha = 0.65;
+    audio.playRelayLockChime();
+    setBanner(`CONTACT LIGHT · ${state.touchdownGrade}-GRADE TOUCHDOWN (${speed.toFixed(2)} m/s)`, 'emerald');
+    setSubtitle('VESTA-7 // CONTACT LIGHT', `接触灯亮！触地速度 ${speed.toFixed(2)} m/s（评级 ${state.touchdownGrade}）。我们安全落在艾特肯脊了！`, `Contact light! Impact speed ${speed.toFixed(2)} m/s (Grade ${state.touchdownGrade}). Safely down on Aitken-Ridge!`);
+    addLog(`[TOUCHDOWN] 软着陆成功！评级 ${state.touchdownGrade} · Vz=${speed.toFixed(2)} m/s · 余油 ${state.fuel.toFixed(1)}%`, 'ok');
+    atomicSave('CP_03_TOUCHDOWN_OK');
+
+    elWinCenterContent.innerHTML = `
+      <div class="card completed" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div class="card-title" style="color:var(--emerald);">✓ CONTACT LIGHT · 软着陆成功（评级 ${state.touchdownGrade}）</div>
+          <div class="card-desc">触地垂直速度 <b>${speed.toFixed(2)} m/s</b>（安全 ≤4.5 m/s）· 姿态陀螺损毁无法盲飞返航，请穿戴 EVA 装具出舱修复三座中继！</div>
+        </div>
+        <button class="btn btn-primary" id="btnDisembarkEva">👩‍🚀 泄压出舱 → Act 4 EVA</button>
+      </div>
+    `;
+    document.getElementById('btnDisembarkEva').onclick = () => { audio.playSwitchClick(); enterAct(4); };
+  }
+
+  function fullReplay() {
+    audio.playSwitchClick();
+    stopAutoDemo();
+    state.relays = { RELAY_ALPHA: false, RELAY_BETA: false, RELAY_GAMMA: false };
+    state.alphaBreaker = false; state.alphaPhase = 24;
+    state.betaAz = 18; state.betaEl = 82;
+    state.gammaRemoved = false; state.gammaInserted = false; state.gammaLocked = false;
+    state.collectedEvidence = []; state.attachedEvidence = [];
+    state.selectedStance = null; state.touchdownGrade = '—'; state.touchdownVz = 0;
+    state.met = 0;
+    enterAct(1);
+    addLog('[REPLAY] 开启全新七幕周目（结局图鉴已跨周目保留）', 'cyan');
+  }
+
+  /* =========================================================================
+     10. AUTO-DEMO MODE (7-Act Pitch Autopilot for Stage Presentation)
+     ========================================================================= */
+  const btnAutoDemo = document.getElementById('btnAutoDemo');
+
+  function startAutoDemo() {
+    audio.init();
+    state.started = true;
+    document.getElementById('splashScreen').classList.add('hidden');
+    state.autoDemo = true;
+    state.autoDemoTimer = 0;
+    state.autoDemoSubStep = 0;
+    btnAutoDemo.textContent = '⏹ STOP AUTO-DEMO';
+    btnAutoDemo.classList.add('demo-running');
+    btnAutoDemo.classList.remove('btn-primary');
+    elBannerDemo.textContent = '● AUTO-DEMO 路演自动演示运行中 — 按任意方向键或点击按钮可随时接管';
+    elBannerDemo.classList.add('show');
+    // Reset cleanly from Act 1
+    state.relays = { RELAY_ALPHA: false, RELAY_BETA: false, RELAY_GAMMA: false };
+    state.alphaBreaker = false; state.alphaPhase = 24;
+    state.betaAz = 18; state.betaEl = 82;
+    state.gammaRemoved = false; state.gammaInserted = false; state.gammaLocked = false;
+    state.collectedEvidence = []; state.attachedEvidence = [];
+    state.selectedStance = null; state.sasEnabled = true;
+    enterAct(1);
+    addLog('[AUTO-DEMO] 7 幕自动路演模式已启动', 'cyan');
+  }
+
+  function stopAutoDemo() {
+    if (!state.autoDemo) return;
+    state.autoDemo = false;
+    btnAutoDemo.textContent = '▶ AUTO-DEMO 路演';
+    btnAutoDemo.classList.remove('demo-running');
+    btnAutoDemo.classList.add('btn-primary');
+    elBannerDemo.classList.remove('show');
+    addLog('[AUTO-DEMO] 已切换回手动驾驶模式', 'cyan');
+  }
+
+  function tickAutoDemo(dt) {
+    if (!state.autoDemo) return;
+    state.autoDemoTimer += dt;
+    const t = state.autoDemoTimer;
+
+    if (state.act === 1) {
+      if (t > 1.2 && !state.swMainBus) {
+        state.swMainBus = true; audio.playSwitchClick(); renderActUI();
+      } else if (t > 2.4 && !state.swHoloArray) {
+        state.swHoloArray = true; audio.playPanelHum(); renderActUI();
+      } else if (t > 3.8 && !state.swAck) {
+        state.swAck = true; audio.playSwitchClick(); renderActUI();
+      } else if (t > 5.0) {
+        enterAct(2);
+      }
+    } else if (state.act === 2) {
+      // Smoothly damp rates with visible RCS pulses
+      state.pitchRate *= Math.pow(0.42, dt);
+      state.yawRate *= Math.pow(0.42, dt);
+      state.rollRate *= Math.pow(0.42, dt);
+      if (Math.random() < dt * 2.5 && (Math.abs(state.pitchRate) > 0.6 || Math.abs(state.yawRate) > 0.6)) {
+        audio.playRcsHiss(0.5);
+      }
+      // Accelerate Earth occultation slightly for stage pacing
+      state.earthElev -= dt * 1.4;
+      if (t > 7.5) enterAct(3);
+    } else if (state.act === 3) {
+      if (!state.touchdownDone) {
+        // Compute ideal braking throttle for S-grade ~1.6 m/s touchdown
+        const targetVz = state.alt > 600 ? -42 : (state.alt > 180 ? -22 : (state.alt > 35 ? -8.5 : -1.6));
+        const desiredAcc = (targetVz - state.vz) * 1.4;
+        const neededThr = Math.max(0, Math.min(1, (desiredAcc + 1.62) / 5.8));
+        state.throttle += (neededThr - state.throttle) * Math.min(1, dt * 5);
+        state.vx *= Math.pow(0.25, dt);
+        state.vy *= Math.pow(0.25, dt);
+        state.padX *= Math.pow(0.45, dt);
+        state.padY *= Math.pow(0.45, dt);
+        const sl = document.getElementById('throttleSlider');
+        if (sl) sl.value = Math.round(state.throttle * 100);
+        // Fast-forward upper descent slightly so landing takes ~9s
+        if (state.alt > 450) state.alt -= dt * 120;
+      } else {
+        if (state.autoDemoSubStep === 0) state.autoDemoSubStep = t;
+        if (t - state.autoDemoSubStep > 2.6) enterAct(4);
+      }
+    } else if (state.act === 4) {
+      // Walk & repair all 3 relays + collect all 3 evidence items smoothly
+      state.evaYaw += dt * 0.25;
+      if (t > 1.0 && !state.collectedEvidence.includes('EVD-01')) collectEvidence('EVD-01');
+      if (t > 1.8 && !state.alphaBreaker) { state.alphaBreaker = true; audio.playSwitchClick(); renderActUI(); }
+      if (state.alphaBreaker && !state.relays.RELAY_ALPHA) {
+        state.alphaPhase += (72 - state.alphaPhase) * Math.min(1, dt * 3.5);
+        const slA = document.getElementById('slAlphaPhase'); if (slA) slA.value = Math.round(state.alphaPhase);
+        drawAlphaWave();
+        if (Math.abs(state.alphaPhase - 72) < 2 && t > 3.2) completeRelay('RELAY_ALPHA');
+      }
+      if (t > 4.4 && !state.collectedEvidence.includes('EVD-02')) collectEvidence('EVD-02');
+      if (state.relays.RELAY_ALPHA && !state.relays.RELAY_BETA) {
+        if (state.activeRelayId !== 'RELAY_BETA') { state.activeRelayId = 'RELAY_BETA'; renderActUI(); }
+        state.betaAz = Math.round(state.betaAz + (68 - state.betaAz) * Math.min(1, dt * 3.2));
+        state.betaEl = Math.round(state.betaEl + (38 - state.betaEl) * Math.min(1, dt * 3.2));
+        const sAz = document.getElementById('slBetaAz'); if (sAz) sAz.value = state.betaAz;
+        const sEl = document.getElementById('slBetaEl'); if (sEl) sEl.value = state.betaEl;
+        const acc = Math.max(0, 1 - (Math.abs(state.betaAz - 68) + Math.abs(state.betaEl - 38)) / 90);
+        const bf = document.getElementById('betaBarFill'); if (bf) bf.style.width = `${Math.round(acc * 100)}%`;
+        if (t > 6.2) completeRelay('RELAY_BETA');
+      }
+      if (t > 7.0 && !state.collectedEvidence.includes('EVD-03')) collectEvidence('EVD-03');
+      if (state.relays.RELAY_BETA && !state.relays.RELAY_GAMMA) {
+        if (state.activeRelayId !== 'RELAY_GAMMA') { state.activeRelayId = 'RELAY_GAMMA'; renderActUI(); }
+        if (t > 7.6 && !state.gammaRemoved) { state.gammaRemoved = true; audio.playSwitchClick(); renderActUI(); }
+        if (t > 8.3 && !state.gammaInserted) { state.gammaInserted = true; audio.playSwitchClick(); renderActUI(); }
+        if (t > 9.0 && !state.gammaLocked) { state.gammaLocked = true; completeRelay('RELAY_GAMMA'); }
+      }
+      if (t > 10.6) enterAct(5);
+    } else if (state.act === 5) {
+      if (t > 1.4 && !state.selectedStance) {
+        const stances = ['RETURN', 'STAY', 'DRIFT'];
+        state.selectedStance = stances[state.unlockedEndings.length % 3];
+        state.selectedPostscript = POSTSCRIPT_DATA[state.unlockedEndings.length % 3].id;
+        audio.playSwitchClick();
+        renderActUI();
+      } else if (t > 3.2 && state.txState === 'compose') {
+        triggerMailboxDispatch();
+      }
+    } else if (state.act === 6) {
+      if (state.replyDecoded && t > 7.5 && !state.safetyGuardOpen) {
+        state.safetyGuardOpen = true; audio.playSwitchClick(); renderActUI();
+      } else if (state.replyDecoded && t > 9.2) {
+        state.chosenEnding = STANCE_DATA[state.selectedStance || 'RETURN'].recEnding;
+        enterAct(7);
+      }
+    } else if (state.act === 7) {
+      if (t > 1.2 && !state.endingActuated) {
+        actuateEnding();
+      } else if (state.endingProgress >= 0.99 && t > 11.5) {
+        // Loop cleanly back to Act 1 for continuous booth showcase!
+        startAutoDemo();
+      }
+    }
+  }
+
+  /* =========================================================================
+     11. PHYSICS & SIMULATION TICK
+     ========================================================================= */
+  function updateSimulation(dt) {
+    if (!state.started) return;
+    state.met += dt;
+    tickAutoDemo(dt);
+
+    // Update mission clock
+    const mm = String(Math.floor(state.met / 60)).padStart(2, '0');
+    const ss = (state.met % 60).toFixed(1).padStart(4, '0');
+    document.getElementById('clockReadout').textContent = `MET ${mm}:${ss} · ${state.autoDemo ? 'AUTO-DEMO' : 'OFFLINE READY'}`;
+
+    // Screen shake & flash decay
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.4);
+    if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
+
+    let angularMag = 0;
+
+    if (state.act === 1) {
+      state.pitch += state.pitchRate * dt * 0.2;
+      state.yaw += state.yawRate * dt * 0.2;
+    }
+
+    else if (state.act === 2) {
+      // Keyboard RCS inputs
+      const rcsAcc = 7.2;
+      let fired = false;
+      if (keys['KeyW'] || keys['ArrowUp']) { state.pitchRate -= rcsAcc * dt; fired = true; }
+      if (keys['KeyS'] || keys['ArrowDown']) { state.pitchRate += rcsAcc * dt; fired = true; }
+      if (keys['KeyA'] || keys['ArrowLeft']) { state.yawRate += rcsAcc * dt; fired = true; }
+      if (keys['KeyD'] || keys['ArrowRight']) { state.yawRate -= rcsAcc * dt; fired = true; }
+      if (keys['Space']) {
+        state.pitchRate *= Math.pow(0.18, dt);
+        state.yawRate *= Math.pow(0.18, dt);
+        state.rollRate *= Math.pow(0.18, dt);
+        fired = true;
+      }
+      if (fired && Math.random() < dt * 8) {
+        audio.playRcsHiss(0.55);
+        state.fuel = Math.max(45, state.fuel - dt * 0.5);
+      }
+      if (state.sasEnabled) {
+        state.pitchRate *= Math.pow(0.55, dt);
+        state.yawRate *= Math.pow(0.55, dt);
+        state.rollRate *= Math.pow(0.55, dt);
+      }
+      // Comfort clamp <= 14 deg/s (exact spec from Design Bible)
+      state.pitchRate = Math.max(-14, Math.min(14, state.pitchRate));
+      state.yawRate = Math.max(-14, Math.min(14, state.yawRate));
+      state.rollRate = Math.max(-10, Math.min(10, state.rollRate));
+
+      state.pitch += state.pitchRate * dt;
+      state.yaw += state.yawRate * dt;
+      state.roll += state.rollRate * dt * 0.6;
+      angularMag = Math.hypot(state.pitchRate, state.yawRate, state.rollRate);
+
+      // Earth setting behind lunar limb
+      state.earthElev = Math.max(-6, state.earthElev - dt * 0.72);
+      if (state.earthElev > 0) {
+        state.snrDb = Math.max(0, state.earthElev * 2.5);
+        audio.updateCommsStatic(state.earthElev < 3.2 ? (3.2 - state.earthElev) / 3.2 : 0);
+      } else if (!state.blackoutTriggered) {
+        state.blackoutTriggered = true;
+        state.snrDb = 0;
+        audio.updateCommsStatic(0);
+        audio.playBlackoutDrop();
+        setBanner('LOS — FARSIDE RADIO BLACKOUT (0.0 dB)', 'crimson');
+        setSubtitle('周岚 // HOME-BASE [SIGNAL LOST]', '[静电截断] ……前哨站半年前封存了，三座中继离线……着陆后用「太空邮箱」——[滋——]', '[Static cutoff] ...Outpost sealed six months ago, three relays dark... Use Space Mailbox— [KSSH—]', 'earth');
+        addLog('[LOS] 地球沉入月背地平线 · 地月直连信号彻底中断', 'warn');
+      }
+
+      // Check green zone stability (<= 1.5 deg/s)
+      const inGreen = Math.abs(state.pitchRate) <= 1.5 && Math.abs(state.yawRate) <= 1.5;
+      if (inGreen) state.stableHoldSec = Math.min(2.5, state.stableHoldSec + dt);
+      else state.stableHoldSec = Math.max(0, state.stableHoldSec - dt * 0.6);
+
+      const pct = Math.round((state.stableHoldSec / 2.5) * 100);
+      const ePR = document.getElementById('valPR'); if (ePR) ePR.textContent = state.pitchRate.toFixed(1) + '°/s';
+      const eYR = document.getElementById('valYR'); if (eYR) eYR.textContent = state.yawRate.toFixed(1) + '°/s';
+      const eEl = document.getElementById('valEarthEl'); if (eEl) eEl.textContent = state.earthElev > 0 ? state.earthElev.toFixed(1) + '°' : 'OCCULTED';
+      const eLp = document.getElementById('valLockPct'); if (eLp) eLp.textContent = pct + '%';
+      const eLb = document.getElementById('lockBarFill'); if (eLb) eLb.style.width = pct + '%';
+      const eLt = document.getElementById('lockBarTxt'); if (eLt) eLt.textContent = pct + '%';
+
+      if (state.stableHoldSec >= 2.5 && state.blackoutTriggered) {
+        addLog('[NAV] 姿态收敛进绿区 · 艾特肯脊四号下降走廊已锁定', 'ok');
+        enterAct(3);
+      }
+    }
+
+    else if (state.act === 3 && !state.touchdownDone && !state.crashed) {
+      if (keys['KeyW'] || keys['Space'] || keys['ShiftLeft']) state.throttle = Math.min(1, state.throttle + dt * 0.75);
+      if (keys['KeyS'] || keys['ControlLeft']) state.throttle = Math.max(0, state.throttle - dt * 0.75);
+      if (keys['KeyA'] || keys['ArrowLeft']) { state.vx -= 4.2 * dt; state.fuel = Math.max(0, state.fuel - dt * 0.3); }
+      if (keys['KeyD'] || keys['ArrowRight']) { state.vx += 4.2 * dt; state.fuel = Math.max(0, state.fuel - dt * 0.3); }
+      if (state.sasEnabled) {
+        state.vx *= Math.pow(0.45, dt);
+        state.vy *= Math.pow(0.45, dt);
+      }
+
+      const sl = document.getElementById('throttleSlider');
+      if (sl && !sl.matches(':active')) sl.value = Math.round(state.throttle * 100);
+      const tl = document.getElementById('throttlePctLbl');
+      if (tl) tl.textContent = Math.round(state.throttle * 100) + '%';
+
+      const effectiveThrottle = state.fuel > 0 ? state.throttle : 0;
+      // Lunar gravity = -1.62 m/s², Max retro engine acc = +5.8 m/s²
+      const netAcc = -1.62 + effectiveThrottle * 5.8;
+      state.vz += netAcc * dt;
+      // Prevent climbing away indefinitely
+      if (state.vz > 8) state.vz = 8;
+      state.alt += state.vz * dt;
+      state.padX += state.vx * dt;
+      state.padY += state.vy * dt;
+      state.fuel = Math.max(0, state.fuel - effectiveThrottle * dt * 2.1);
+
+      audio.updateRetroRoar(effectiveThrottle);
+      angularMag = effectiveThrottle * 5.5;
+
+      // Altitude callouts
+      if (state.alt < 160 && state.alt > 145 && state.vz < -14) {
+        setBanner('⚠ HIGH SINK RATE! INCREASE RETRO THRUST!', 'crimson');
+      } else if (state.alt < 120) {
+        setBanner(`FINAL APPROACH · ALT ${Math.max(0, state.alt).toFixed(0)}m · Vz ${Math.abs(state.vz).toFixed(1)} m/s`, Math.abs(state.vz) <= 4.5 ? 'emerald' : 'crimson');
+      }
+
+      const pd = document.getElementById('valPadDist'); if (pd) pd.textContent = Math.hypot(state.padX, state.padY).toFixed(1) + ' m';
+      const hd = document.getElementById('valHDrift'); if (hd) hd.textContent = Math.hypot(state.vx, state.vy).toFixed(1) + ' m/s';
+
+      if (state.alt <= 0) {
+        state.alt = 0;
+        triggerLandingOutcome();
+      }
+    }
+
+    else if (state.act === 4) {
+      // 1/6G EVA movement & gentle arc jump
+      const moveSpeed = 16;
+      let moving = false;
+      if (keys['KeyW'] || keys['ArrowUp']) { state.evaY += Math.cos(state.evaYaw) * moveSpeed * dt; state.evaX += Math.sin(state.evaYaw) * moveSpeed * dt; moving = true; }
+      if (keys['KeyS'] || keys['ArrowDown']) { state.evaY -= Math.cos(state.evaYaw) * moveSpeed * dt; state.evaX -= Math.sin(state.evaYaw) * moveSpeed * dt; moving = true; }
+      if (keys['KeyA'] || keys['ArrowLeft']) { state.evaYaw -= 1.3 * dt; }
+      if (keys['KeyD'] || keys['ArrowRight']) { state.evaYaw += 1.3 * dt; }
+      if (keys['Space'] && state.evaZ <= 0.01) {
+        state.evaVz = 2.6; // ~2.0m lunar hop peak (matches Design Bible 1.6-2.1m!)
+      }
+      if (state.evaZ > 0 || state.evaVz > 0) {
+        state.evaVz -= 1.62 * dt;
+        state.evaZ = Math.max(0, state.evaZ + state.evaVz * dt);
+        if (state.evaZ === 0) state.evaVz = 0;
+      }
+      // Keep inside 90m outpost radius
+      const rad = Math.hypot(state.evaX, state.evaY);
+      if (rad > 88) { state.evaX *= 88 / rad; state.evaY *= 88 / rad; }
+
+      // Gentle O2 drain
+      state.o2 = Math.max(5, state.o2 - dt * (moving ? 0.45 : 0.18));
+      const eO2 = document.getElementById('valEvaO2');
+      if (eO2) eO2.textContent = Math.round(state.o2) + '%';
+    }
+
+    else if (state.act === 5) {
+      if (state.txState === 'transmitting') {
+        state.txElapsed += dt;
+        if (state.txElapsed >= 2.65) {
+          state.txState = 'sent';
+          enterAct(6);
+        }
+      }
+    }
+
+    else if (state.act === 6) {
+      if (!state.replyDecoded) {
+        state.replyCountdown -= dt;
+        audio.heartbeatTimer += dt;
+        if (audio.heartbeatTimer >= 1.1) { audio.heartbeatTimer = 0; audio.playHeartbeat(); }
+        const tv = document.getElementById('replyTimerVal');
+        if (tv) tv.textContent = `T-${Math.max(0, state.replyCountdown).toFixed(1)}s`;
+        if (state.replyCountdown <= 0) {
+          state.replyDecoded = true;
+          audio.playEarthReplyChime();
+          setBanner('EARTH DELAYED REPLY DECODED · HOME-BASE', 'emerald');
+          setSubtitle('周岚 // HOME-BASE [DECODED]', '捕捉到强载波！来自 384,400 公里外地球家园台的延迟回信已展开。请做出你的最终抉择。', 'Strong carrier acquired! Delayed reply from Earth Home-Base decoded. The final protocol is yours.', 'earth');
+          addLog('[EARTH REPLY] 成功解码来自家园台的延迟回信', 'ok');
+          renderActUI();
+        }
+      }
+    }
+
+    else if (state.act === 7 && state.endingActuated) {
+      const prevProg = state.endingProgress;
+      state.endingProgress = Math.min(1, state.endingProgress + dt * 0.14);
+      const e = state.chosenEnding;
+      if (e === 'A') {
+        audio.updateRetroRoar(Math.max(0, (1 - state.endingProgress) * 0.75));
+        if (prevProg < 0.45 && state.endingProgress >= 0.45) {
+          audio.playEarthReplyChime();
+          setSubtitle('周岚 // HOME-BASE [CLEAR]', '月背一号，欢迎回到阳光里。我看到你的回波了，轨迹完美——目标：回家。', 'Farside-1, welcome back into sunlight. I have your transponder—destination: Home.', 'earth');
+        }
+      } else if (e === 'B') {
+        const targetFl = Math.min(5, Math.floor(state.endingProgress * 6) + 1);
+        if (targetFl > state.endingFloodlights) {
+          state.endingFloodlights = targetFl;
+          audio.playFloodlightBoom(targetFl);
+        }
+        if (prevProg < 0.55 && state.endingProgress >= 0.55) {
+          audio.playEarthReplyChime();
+          setSubtitle('周岚 // HOME-BASE [L2]', '艾特肯脊四号站，我们从轨道红外图上看到你的灯光了——像黑海里唯一一座灯塔。晚安，守望者。', 'Outpost 04, orbital infrared sees your lights—a single lighthouse in a black sea. Goodnight, Watchkeeper.', 'earth');
+        }
+      } else {
+        state.endingBeaconTimer += dt;
+        if (state.endingBeaconTimer >= 2.0) {
+          state.endingBeaconTimer = 0;
+          audio.playBeaconPing();
+        }
+        if (prevProg < 0.5 && state.endingProgress >= 0.5) {
+          setSubtitle('周岚 // HOME-BASE [BEACON]', '收到你的信标节拍了，月背一号。救援艇已离港，47 小时 59 分后交会。放心睡一会儿吧。', 'We hear your beacon pulse, Farside-1. Rescue tug departed—47h 59m to capture. Get some rest.', 'earth');
+        }
+      }
+      if (prevProg < 0.98 && state.endingProgress >= 0.98) {
+        audio.updateRetroRoar(0);
+        renderActUI();
+      } else if (Math.floor(prevProg * 20) !== Math.floor(state.endingProgress * 20)) {
+        // Lightweight progress bar refresh
+        const fill = elWinCenterContent.querySelector('.bar-fill');
+        if (fill) fill.style.width = Math.round(state.endingProgress * 100) + '%';
+      }
+    }
+
+    // Update Comfort Vignette dynamically
+    const vigEl = document.getElementById('comfortVignette');
+    const mult = { strong: 1.4, balanced: 1.0, subtle: 0.5, off: 0 }[state.comfortPreset];
+    const vigAlpha = Math.min(0.92, (0.22 + Math.min(0.6, angularMag * 0.045)) * mult);
+    vigEl.style.opacity = String(vigAlpha.toFixed(2));
+
+    // Update Center Telemetry Strip
+    renderTelemStrip();
+  }
+
+  function renderTelemStrip() {
+    const a = state.act;
+    let items = [];
+    if (a <= 2) {
+      items = [
+        { l: 'ORBIT ALT', v: a === 1 ? '112.4 km' : '64.8 km', c: 'cyan' },
+        { l: 'ANG RATE |ω|', v: Math.hypot(state.pitchRate, state.yawRate).toFixed(1) + '°/s', c: Math.hypot(state.pitchRate, state.yawRate) <= 1.5 ? 'ok' : 'warn' },
+        { l: 'EARTH SNR', v: state.snrDb > 0 ? state.snrDb.toFixed(1) + ' dB' : 'LOS 0 dB', c: state.snrDb > 5 ? 'ok' : 'crit' },
+        { l: 'PROPELLANT', v: state.fuel.toFixed(1) + '%', c: state.fuel > 20 ? 'warn' : 'crit' }
+      ];
+    } else if (a === 3) {
+      const spd = Math.abs(state.vz);
+      items = [
+        { l: 'RADAR ALT', v: Math.max(0, state.alt).toFixed(0) + ' m', c: 'cyan' },
+        { l: 'SINK RATE Vz', v: state.vz.toFixed(1) + ' m/s', c: spd <= 2.2 ? 'ok' : (spd <= 4.5 ? 'warn' : 'crit') },
+        { l: 'RETRO THR', v: Math.round(state.throttle * 100) + '%', c: 'warn' },
+        { l: 'PROPELLANT', v: state.fuel.toFixed(1) + '%', c: state.fuel > 15 ? 'ok' : 'crit' }
+      ];
+    } else if (a === 4) {
+      const rDone = Object.values(state.relays).filter(Boolean).length;
+      items = [
+        { l: 'GRAVITY', v: '1/6 G (1.62)', c: 'cyan' },
+        { l: 'SUIT O2', v: Math.round(state.o2) + '%', c: state.o2 > 30 ? 'cyan' : 'crit' },
+        { l: 'RELAYS', v: `${rDone} / 3`, c: rDone === 3 ? 'ok' : 'warn' },
+        { l: 'EVIDENCE', v: `${state.collectedEvidence.length} / 3`, c: state.collectedEvidence.length === 3 ? 'ok' : 'warn' }
+      ];
+    } else {
+      items = [
+        { l: 'DIST EARTH', v: '384,400 km', c: 'cyan' },
+        { l: 'LIGHT DELAY', v: 'T+1.28 s', c: 'warn' },
+        { l: 'L2 LINK', v: '3/3 LOCKED', c: 'ok' },
+        { l: 'EVIDENCE', v: `${state.attachedEvidence.length} / 3`, c: 'ok' }
+      ];
+    }
+    elTelemStrip.innerHTML = items.map(it =>
+      `<div class="telem-box"><div class="telem-lbl">${it.l}</div><div class="telem-val ${it.c}">${it.v}</div></div>`
+    ).join('');
+  }
+
+  /* =========================================================================
+     12. FULL-SCREEN 3D PROCEDURAL LUNAR CANVAS RENDERER (60 FPS)
+     ========================================================================= */
+  const canvas = document.getElementById('spaceCanvas');
+  const ctx = canvas.getContext('2d');
+  const instCanvas = document.getElementById('instrumentCanvas');
+  const ictx = instCanvas.getContext('2d');
+
+  // Pre-generate 3D stars + procedural lunar craters + dust particles
+  const STARS = Array.from({ length: 650 }, () => {
+    const u = Math.random() * Math.PI * 2;
+    const v = Math.acos(2 * Math.random() - 1);
+    const colors = ['#ffffff', '#dceeff', '#ffe4b5', '#b5d8ff', '#ffd2a1'];
+    return {
+      x: Math.sin(v) * Math.cos(u),
+      y: Math.cos(v),
+      z: Math.sin(v) * Math.sin(u),
+      r: Math.random() < 0.08 ? 2.1 : (Math.random() * 1.2 + 0.4),
+      a: 0.4 + Math.random() * 0.6,
+      col: colors[Math.floor(Math.random() * colors.length)]
+    };
+  });
+
+  const CRATERS = Array.from({ length: 34 }, (_, i) => ({
+    x: (Math.sin(i * 19.7) * 0.95),
+    y: (Math.cos(i * 11.3) * 0.42) + 0.12,
+    r: 18 + (i * 17) % 62,
+    depth: 0.45 + (i % 5) * 0.11
+  }));
+
+  const DUST = Array.from({ length: 70 }, () => ({
+    x: Math.random() * 2 - 1,
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 2.2,
+    vy: -Math.random() * 1.6 - 0.4,
+    s: Math.random() * 3 + 1.5
+  }));
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function drawStarfield(w, h, yawRad, pitchRad, rollRad) {
+    // Deep space background + faint Milky Way oblique band
+    ctx.fillStyle = '#03060a';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.42);
+    ctx.rotate(-0.38 + rollRad * 0.4);
+    const mw = ctx.createLinearGradient(0, -h * 0.22, 0, h * 0.22);
+    mw.addColorStop(0, 'rgba(20, 38, 65, 0)');
+    mw.addColorStop(0.5, 'rgba(54, 86, 132, 0.14)');
+    mw.addColorStop(1, 'rgba(20, 38, 65, 0)');
+    ctx.fillStyle = mw;
+    ctx.fillRect(-w, -h * 0.24, w * 2, h * 0.48);
+    ctx.restore();
+
+    const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+    const cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
+    const cr = Math.cos(rollRad), sr = Math.sin(rollRad);
+    const fov = Math.min(w, h) * 0.85;
+
+    for (let i = 0; i < STARS.length; i++) {
+      const s = STARS[i];
+      // Yaw around Y
+      const x1 = s.x * cy - s.z * sy;
+      const z1 = s.x * sy + s.z * cy;
+      // Pitch around X
+      const y2 = s.y * cp - z1 * sp;
+      const z2 = s.y * sp + z1 * cp;
+      if (z2 <= 0.12) continue;
+      // Roll around Z
+      const x3 = x1 * cr - y2 * sr;
+      const y3 = x1 * sr + y2 * cr;
+      const px = w * 0.5 + (x3 / z2) * fov;
+      const py = h * 0.45 - (y3 / z2) * fov;
+      if (px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = s.col;
+      ctx.fillRect(px, py, s.r, s.r);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawEarth(cx, cy, radius) {
+    if (radius <= 1) return;
+    // Blue atmospheric rim glow
+    const halo = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.48);
+    halo.addColorStop(0, 'rgba(72, 185, 255, 0.55)');
+    halo.addColorStop(0.5, 'rgba(42, 130, 220, 0.18)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, radius * 1.48, 0, Math.PI * 2); ctx.fill();
+
+    // Planet disk lit from upper-left
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.clip();
+    const grad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.1, cx, cy, radius * 1.15);
+    grad.addColorStop(0, '#74d0ff');
+    grad.addColorStop(0.45, '#1e6ec7');
+    grad.addColorStop(0.82, '#0a254d');
+    grad.addColorStop(1, '#020710');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+    // Procedural swirling cloud arcs
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = Math.max(1.5, radius * 0.08);
+    ctx.beginPath(); ctx.arc(cx - radius * 0.2, cy + radius * 0.15, radius * 0.65, -0.9, 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + radius * 0.15, cy - radius * 0.35, radius * 0.52, 0.4, 2.1); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLunarHorizonSphere(w, h, horizonY, terminatorShift = 0.2) {
+    const r = w * 1.35;
+    const cx = w * 0.5;
+    const cy = horizonY + r;
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+
+    // High-contrast First Man lunar regolith terminator shading
+    const grad = ctx.createLinearGradient(0, horizonY - 20, w, horizonY + h * 0.48);
+    grad.addColorStop(0, '#b5bcc6');
+    grad.addColorStop(0.28 + terminatorShift * 0.25, '#596370');
+    grad.addColorStop(0.55 + terminatorShift * 0.25, '#171c24');
+    grad.addColorStop(1, '#05070b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, horizonY - 10, w, h - horizonY + 40);
+
+    // Procedurally shaded elliptic craters along curved lunar horizon
+    CRATERS.forEach(c => {
+      const x = w * 0.5 + c.x * w * 0.55;
+      const y = horizonY + 18 + Math.abs(c.y) * (h * 0.42);
+      const rx = c.r * 1.4;
+      const ry = c.r * 0.42;
+      // Dark interior shadow on right/bottom side
+      ctx.fillStyle = 'rgba(3, 5, 9, 0.72)';
+      ctx.beginPath(); ctx.ellipse(x + rx * 0.12, y + ry * 0.1, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      // Lit sunlit western rim
+      ctx.strokeStyle = 'rgba(218, 226, 238, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI * 0.85, Math.PI * 1.95); ctx.stroke();
+    });
+
+    ctx.restore();
+
+    // Razor-sharp sunlit limb highlight (zero atmosphere!)
+    ctx.strokeStyle = 'rgba(220, 230, 244, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.65, -Math.PI * 0.35); ctx.stroke();
+  }
+
+  function drawCockpitFrame(w, h) {
+    // Structural cockpit reference cage (VR anti-sickness anchor!)
+    ctx.save();
+    ctx.strokeStyle = '#182230';
+    ctx.fillStyle = '#070b11';
+    ctx.lineWidth = 3;
+
+    // Top glare shield & diagonal canopy struts
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(w, 0);
+    ctx.lineTo(w, 70); ctx.lineTo(w * 0.76, 52); ctx.lineTo(w * 0.24, 52); ctx.lineTo(0, 70);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left strut
+    ctx.beginPath();
+    ctx.moveTo(0, 52); ctx.lineTo(w * 0.16, 52); ctx.lineTo(w * 0.04, h); ctx.lineTo(0, h);
+    ctx.closePath(); ctx.fill();
+    // Right strut
+    ctx.beginPath();
+    ctx.moveTo(w, 52); ctx.lineTo(w * 0.84, 52); ctx.lineTo(w * 0.96, h); ctx.lineTo(w, h);
+    ctx.closePath(); ctx.fill();
+
+    // Subtle metallic bevel highlight
+    ctx.strokeStyle = 'rgba(245, 166, 35, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.16, 52); ctx.lineTo(w * 0.04, h);
+    ctx.moveTo(w * 0.84, 52); ctx.lineTo(w * 0.96, h);
+    ctx.stroke();
+
+    // Center holographic flight reticle
+    const cx = w * 0.5, cy = h * 0.36;
+    ctx.strokeStyle = 'rgba(245, 166, 35, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 9, cy);
+    ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 26, cy);
+    ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy - 7);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderMainViewport() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const shakeX = (Math.random() - 0.5) * state.shake * 14;
+    const shakeY = (Math.random() - 0.5) * state.shake * 14;
+
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    if (state.act === 1 || state.act === 2) {
+      drawStarfield(w, h, state.yaw * 0.015, state.pitch * 0.015, state.roll * 0.012);
+      const horizonY = h * 0.56 + state.pitch * 4;
+      // Draw Earth sinking behind lunar limb during Act 2!
+      if (state.earthElev > -4.5) {
+        const earthY = horizonY - state.earthElev * 15;
+        const earthX = w * 0.54 - state.yaw * 4;
+        drawEarth(earthX, earthY, 34);
+      }
+      drawLunarHorizonSphere(w, h, horizonY, state.act === 2 ? -0.4 : 0.15);
+      drawCockpitFrame(w, h);
+    }
+
+    else if (state.act === 3) {
+      drawStarfield(w, h, 0.4, -0.15, 0);
+      const tNorm = 1 - Math.min(1, state.alt / 1850); // 0 at 1850m, 1 at 0m
+      const horizonY = h * (0.58 - tNorm * 0.24);
+      drawLunarHorizonSphere(w, h, horizonY, -0.25);
+
+      // Perspective landing pad & 3D terrain grid zooming in
+      const padScale = 0.2 + Math.pow(tNorm, 2.2) * 3.4;
+      const px = w * 0.5 - state.padX * padScale * 1.8;
+      const py = horizonY + 55 + tNorm * h * 0.28 - state.padY * padScale * 0.5;
+
+      // Landing pad beacon ring + floodlight towers
+      ctx.save();
+      ctx.strokeStyle = Math.abs(state.vz) <= 4.5 ? 'rgba(46, 230, 166, 0.8)' : 'rgba(245, 166, 35, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px, py, 34 * padScale, 12 * padScale, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.ellipse(px, py, 56 * padScale, 19 * padScale, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4 Outpost 04 corner strobe lights
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+        const lx = px + sx * 42 * padScale;
+        const ly = py + sy * 13 * padScale;
+        const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, 12 * padScale);
+        glow.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
+        glow.addColorStop(1, 'rgba(245, 166, 35, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(lx, ly, 12 * padScale, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      // Rising lunar regolith dust plume below 240m when throttle active
+      if (state.alt < 240 && state.throttle > 0.1 && !state.touchdownDone) {
+        const dustIntensity = (1 - state.alt / 240) * state.throttle;
+        ctx.fillStyle = `rgba(205, 214, 226, ${dustIntensity * 0.35})`;
+        DUST.forEach(d => {
+          d.x += d.vx * 0.018; d.y += d.vy * 0.015;
+          if (d.y < 0 || Math.abs(d.x) > 1.2) { d.x = (Math.random() - 0.5) * 0.4; d.y = 1; }
+          ctx.beginPath();
+          ctx.arc(w * 0.5 + d.x * w * 0.42, h * 0.45 + d.y * h * 0.5, d.s * (1 + dustIntensity * 3), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Retro flame glow at bottom edge
+      if (state.throttle > 0.05 && !state.touchdownDone) {
+        const fg = ctx.createRadialGradient(w * 0.5, h * 0.92, 10, w * 0.5, h * 0.92, h * 0.36);
+        fg.addColorStop(0, `rgba(255, 185, 70, ${state.throttle * 0.42})`);
+        fg.addColorStop(1, 'rgba(255, 110, 20, 0)');
+        ctx.fillStyle = fg; ctx.fillRect(0, h * 0.5, w, h * 0.5);
+      }
+
+      drawCockpitFrame(w, h);
+    }
+
+    else if (state.act === 4) {
+      // 1/6G Lunar Surface Panorama with 3 Relay Towers, Outpost Dome & Glowing Cables
+      drawStarfield(w, h, state.evaYaw, 0.06, 0);
+      const bobY = state.evaZ * 18;
+      const horizonY = h * 0.44 + bobY;
+
+      // Craggy dark farside mountain ridge silhouette
+      ctx.fillStyle = '#0e131b';
+      ctx.beginPath(); ctx.moveTo(0, horizonY + 12);
+      for (let x = 0; x <= w; x += 28) {
+        const ang = (x / w) * 6 + state.evaYaw * 2.2;
+        const peak = Math.sin(ang * 1.7) * 26 + Math.cos(ang * 4.1) * 12;
+        ctx.lineTo(x, horizonY - Math.abs(peak));
+      }
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+      // Sunlit lunar ground plane
+      const groundGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      groundGrad.addColorStop(0, '#3a424d');
+      groundGrad.addColorStop(0.35, '#202630');
+      groundGrad.addColorStop(1, '#090c11');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, horizonY + 4, w, h - horizonY);
+
+      // Glowing blue guidance cables converging from player toward the 3 Relay Towers
+      const towerPositions = [
+        { id: 'RELAY_ALPHA', sx: w * 0.27, sy: horizonY + 26 },
+        { id: 'RELAY_BETA', sx: w * 0.50, sy: horizonY + 16 },
+        { id: 'RELAY_GAMMA', sx: w * 0.73, sy: horizonY + 28 }
+      ];
+      towerPositions.forEach(tp => {
+        const locked = state.relays[tp.id];
+        const active = state.activeRelayId === tp.id;
+        // Glowing ground cable
+        ctx.strokeStyle = locked ? 'rgba(46, 230, 166, 0.65)' : 'rgba(56, 217, 232, 0.45)';
+        ctx.lineWidth = active ? 2.6 : 1.5;
+        ctx.beginPath(); ctx.moveTo(w * 0.5, h); ctx.quadraticCurveTo((w * 0.5 + tp.sx) * 0.5, horizonY + 120, tp.sx, tp.sy + 38); ctx.stroke();
+
+        // Tower mast & parabolic dish
+        ctx.strokeStyle = active ? '#ffc966' : '#8d9cb0';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(tp.sx, tp.sy + 38); ctx.lineTo(tp.sx, tp.sy - 26);
+        ctx.moveTo(tp.sx - 16, tp.sy - 14); ctx.quadraticCurveTo(tp.sx, tp.sy - 32, tp.sx + 16, tp.sy - 14);
+        ctx.stroke();
+
+        // Status beacon light
+        const col = locked ? '#2ee6a6' : (active ? '#f5a623' : '#ff4b5c');
+        const g = ctx.createRadialGradient(tp.sx, tp.sy - 28, 1, tp.sx, tp.sy - 28, 26);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(tp.sx, tp.sy - 28, 26, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = col; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(tp.id, tp.sx, tp.sy - 40);
+      });
+
+      // Helmet visor subtle glass edge arc
+      ctx.strokeStyle = 'rgba(56, 217, 232, 0.14)';
+      ctx.lineWidth = 24;
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.5, w * 0.54, h * 0.54, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    else if (state.act === 5 || state.act === 6) {
+      // Outpost 04 Core Cabin Observation Window + L2 Laser Uplink Beam
+      drawStarfield(w, h, 1.2 + state.met * 0.015, 0.12, 0);
+      const horizonY = h * 0.42;
+      drawLunarHorizonSphere(w, h, horizonY, -0.35);
+
+      // L2 Halo Relay orbital beacon marker in the sky
+      const l2x = w * 0.52, l2y = h * 0.16;
+      ctx.strokeStyle = 'rgba(56, 217, 232, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(l2x, l2y, 12 + Math.sin(state.met * 3) * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#38d9e8';
+      ctx.beginPath(); ctx.arc(l2x, l2y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 10px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('LAGRANGE L2 RELAY (65,000 KM)', l2x + 18, l2y + 4);
+
+      // Active narrowband optical laser beam during Act 5 TX or Act 6 arrival
+      if ((state.act === 5 && state.txState === 'transmitting') || (state.act === 6 && !state.replyDecoded)) {
+        const isUp = state.act === 5;
+        const beamCol = isUp ? 'rgba(245, 166, 35, 0.85)' : 'rgba(46, 230, 166, 0.85)';
+        ctx.save();
+        ctx.strokeStyle = beamCol;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = beamCol; ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, horizonY + 12);
+        ctx.lineTo(l2x, l2y);
+        ctx.stroke();
+
+        // Moving photon pulse along beam
+        const p = isUp ? Math.min(1, state.txElapsed / 1.28) : (1 - Math.max(0, state.replyCountdown / 3.8));
+        const px = w * 0.5 + (l2x - w * 0.5) * p;
+        const py = (horizonY + 12) + (l2y - (horizonY + 12)) * p;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Cabin window mullions
+      ctx.strokeStyle = '#141e2b'; ctx.lineWidth = 10;
+      ctx.strokeRect(0, 50, w, h - 50);
+    }
+
+    else if (state.act === 7) {
+      const p = state.endingProgress;
+      const e = state.chosenEnding || 'A';
+
+      if (e === 'A') {
+        // ENDING A: Ascent over terminator -> Brilliant Earthrise!
+        drawStarfield(w, h, 0.6 + p * 0.2, 0.1 + p * 0.25, 0);
+        const horizonY = h * (0.48 + p * 0.18);
+        if (p > 0.18) {
+          const rise = (p - 0.18) / 0.82;
+          drawEarth(w * 0.5, horizonY + 35 - rise * 185, 48 + rise * 22);
+        }
+        drawLunarHorizonSphere(w, h, horizonY, -0.4 + p * 0.7);
+        if (state.endingActuated && p < 0.75) {
+          const fg = ctx.createRadialGradient(w * 0.5, h * 0.9, 10, w * 0.5, h * 0.9, h * 0.42);
+          fg.addColorStop(0, `rgba(255, 180, 60, ${(1 - p) * 0.45})`);
+          fg.addColorStop(1, 'rgba(255, 100, 10, 0)');
+          ctx.fillStyle = fg; ctx.fillRect(0, h * 0.4, w, h * 0.6);
+        }
+        drawCockpitFrame(w, h);
+      } else if (e === 'B') {
+        // ENDING B: Outpost 04 Lunar Night -> Cascading Floodlights Lighthouse!
+        drawStarfield(w, h, 2.1, 0.1, 0);
+        const horizonY = h * 0.44;
+        drawLunarHorizonSphere(w, h, horizonY, -0.65);
+
+        // 5 Cascading Floodlight Towers across Aitken-Ridge
+        const lit = state.endingFloodlights;
+        for (let i = 0; i < 5; i++) {
+          const lx = w * (0.18 + i * 0.16);
+          const ly = horizonY + 34 + (i % 2) * 18;
+          ctx.strokeStyle = '#55657a'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(lx, ly + 40); ctx.lineTo(lx, ly); ctx.stroke();
+          if (i < lit) {
+            // Sweeping cone of warm-white floodlight illuminating dark moon base
+            const cone = ctx.createRadialGradient(lx, ly, 2, lx, ly + 20, 145);
+            cone.addColorStop(0, 'rgba(255, 244, 210, 0.92)');
+            cone.addColorStop(0.35, 'rgba(245, 195, 110, 0.32)');
+            cone.addColorStop(1, 'rgba(245, 166, 35, 0)');
+            ctx.fillStyle = cone;
+            ctx.beginPath(); ctx.arc(lx, ly + 10, 145, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else {
+        // ENDING C: 400km Polar Drift Orbit -> Silver Evidence Pod streaking away + Rhythmic Beacon Pulse!
+        drawStarfield(w, h, 1.5 + state.met * 0.04, 0.08, Math.sin(state.met * 0.25) * 0.06);
+        const horizonY = h * 0.56;
+        drawEarth(w * 0.72, horizonY - 58, 28);
+        drawLunarHorizonSphere(w, h, horizonY, 0.1);
+
+        // Silver Evidence Pod streaking into Milky Way
+        if (state.endingPodReleased) {
+          const podX = w * 0.5 - p * w * 0.24;
+          const podY = h * 0.42 - p * h * 0.28;
+          ctx.strokeStyle = 'rgba(245, 166, 35, 0.65)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(podX + 45, podY + 34); ctx.lineTo(podX, podY); ctx.stroke();
+          ctx.fillStyle = '#fff5d6';
+          ctx.beginPath(); ctx.arc(podX, podY, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Rhythmic 2-second expanding transponder beacon ring
+        const ringPhase = (state.endingBeaconTimer / 2.0);
+        ctx.strokeStyle = `rgba(56, 217, 232, ${(1 - ringPhase) * 0.75})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.38, 12 + ringPhase * 130, 0, Math.PI * 2); ctx.stroke();
+        drawCockpitFrame(w, h);
+      }
+    }
+
+    // Impact / Success flash overlay
+    if (state.flashAlpha > 0 && state.flashColor) {
+      ctx.fillStyle = state.flashColor;
+      ctx.globalAlpha = state.flashAlpha;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     13. WINDOW-L INSTRUMENT CANVAS (Navball / Landing Radar / EVA Map / L2)
+     ========================================================================= */
+  function renderInstrumentCanvas() {
+    const w = instCanvas.width, h = instCanvas.height;
+    const cx = w / 2, cy = h / 2;
+    ictx.clearRect(0, 0, w, h);
+
+    if (state.act <= 2) {
+      // 3D Navball Attitude Sphere
+      const r = 74;
+      ictx.save();
+      ictx.beginPath(); ictx.arc(cx, cy, r, 0, Math.PI * 2); ictx.clip();
+      ictx.translate(cx, cy);
+      ictx.rotate(-state.roll * 0.04);
+      const shiftY = Math.max(-r, Math.min(r, state.pitch * 3.2));
+      ictx.fillStyle = '#11304d'; ictx.fillRect(-r, -r * 2 + shiftY, r * 2, r * 2);
+      ictx.fillStyle = '#2a1d12'; ictx.fillRect(-r, shiftY, r * 2, r * 2);
+      ictx.strokeStyle = '#f5a623'; ictx.lineWidth = 2;
+      ictx.beginPath(); ictx.moveTo(-r, shiftY); ictx.lineTo(r, shiftY); ictx.stroke();
+      // Pitch ladder marks
+      ictx.strokeStyle = 'rgba(255,255,255,0.3)'; ictx.lineWidth = 1;
+      for (let d = -40; d <= 40; d += 20) {
+        if (d === 0) continue;
+        ictx.beginPath(); ictx.moveTo(-22, shiftY + d); ictx.lineTo(22, shiftY + d); ictx.stroke();
+      }
+      ictx.restore();
+
+      // Green stability target box & live angular rate vector dot
+      ictx.strokeStyle = 'rgba(46, 230, 166, 0.7)'; ictx.lineWidth = 1.5;
+      ictx.strokeRect(cx - 14, cy - 14, 28, 28);
+      const vx = Math.max(-r + 8, Math.min(r - 8, state.yawRate * 7.5));
+      const vy = Math.max(-r + 8, Math.min(r - 8, state.pitchRate * 7.5));
+      const ok = Math.abs(state.pitchRate) <= 1.5 && Math.abs(state.yawRate) <= 1.5;
+      ictx.fillStyle = ok ? '#2ee6a6' : '#ff4b5c';
+      ictx.beginPath(); ictx.arc(cx + vx, cy + vy, 5.5, 0, Math.PI * 2); ictx.fill();
+
+      ictx.strokeStyle = 'rgba(245, 166, 35, 0.5)'; ictx.lineWidth = 1.6;
+      ictx.beginPath(); ictx.arc(cx, cy, r, 0, Math.PI * 2); ictx.stroke();
+      ictx.fillStyle = '#9fb1c6'; ictx.font = '700 10px monospace'; ictx.textAlign = 'center';
+      ictx.fillText('NAVBALL · GREEN BOX ≤ 1.5°/s', cx, h - 7);
+    }
+
+    else if (state.act === 3) {
+      // Landing Radar Target Ring + Vertical Sink Bar
+      const rx = cx - 22, r = 68;
+      [r, r * 0.62, r * 0.28].forEach(rad => {
+        ictx.strokeStyle = 'rgba(56, 217, 232, 0.3)'; ictx.lineWidth = 1;
+        ictx.beginPath(); ictx.arc(rx, cy, rad, 0, Math.PI * 2); ictx.stroke();
+      });
+      ictx.strokeStyle = 'rgba(56, 217, 232, 0.2)';
+      ictx.beginPath(); ictx.moveTo(rx - r, cy); ictx.lineTo(rx + r, cy); ictx.moveTo(rx, cy - r); ictx.lineTo(rx, cy + r); ictx.stroke();
+
+      // Ship position dot relative to landing pad
+      const sx = rx + Math.max(-r + 6, Math.min(r - 6, state.padX * 1.1));
+      const sy = cy + Math.max(-r + 6, Math.min(r - 6, state.padY * 1.1));
+      ictx.fillStyle = '#f5a623';
+      ictx.beginPath(); ictx.arc(sx, sy, 5, 0, Math.PI * 2); ictx.fill();
+
+      // Right vertical sink-rate gauge
+      const gx = w - 42, gy = 20, gh = h - 42;
+      ictx.fillStyle = 'rgba(255,255,255,0.06)'; ictx.fillRect(gx, gy, 18, gh);
+      // Safe band highlight (0 .. 4.5 m/s)
+      const safeH = (4.5 / 35) * gh;
+      ictx.fillStyle = 'rgba(46, 230, 166, 0.35)'; ictx.fillRect(gx, gy + gh - safeH, 18, safeH);
+      const spd = Math.min(35, Math.abs(state.vz));
+      const barH = (spd / 35) * gh;
+      ictx.fillStyle = spd <= 2.2 ? '#2ee6a6' : (spd <= 4.5 ? '#f5a623' : '#ff4b5c');
+      ictx.fillRect(gx + 3, gy + gh - barH, 12, barH);
+      ictx.fillStyle = '#edf3fa'; ictx.font = '700 9px monospace'; ictx.textAlign = 'center';
+      ictx.fillText('Vz', gx + 9, gy - 6);
+      ictx.fillText(spd.toFixed(1), gx + 9, gy + gh + 12);
+    }
+
+    else if (state.act === 4) {
+      // EVA Tactical Top-Down Outpost Radar
+      const r = 74;
+      ictx.strokeStyle = 'rgba(56, 217, 232, 0.25)';
+      ictx.beginPath(); ictx.arc(cx, cy, r, 0, Math.PI * 2); ictx.stroke();
+      ictx.beginPath(); ictx.arc(cx, cy, r * 0.5, 0, Math.PI * 2); ictx.stroke();
+
+      // Relays
+      RELAY_NODES.forEach(n => {
+        const px = cx + n.x * 0.95, py = cy - n.y * 0.95;
+        ictx.fillStyle = state.relays[n.id] ? '#2ee6a6' : '#f5a623';
+        ictx.beginPath(); ictx.arc(px, py, 5, 0, Math.PI * 2); ictx.fill();
+        ictx.font = '700 8px monospace'; ictx.textAlign = 'center';
+        ictx.fillText(n.id.replace('RELAY_', ''), px, py - 8);
+      });
+      // Evidence markers (cyan diamonds)
+      EVIDENCE_DATA.forEach(ev => {
+        if (state.collectedEvidence.includes(ev.id)) return;
+        const px = cx + ev.x * 0.95, py = cy - ev.y * 0.95;
+        ictx.fillStyle = '#38d9e8';
+        ictx.fillRect(px - 3, py - 3, 6, 6);
+      });
+      // Player dot + heading
+      const ux = cx + state.evaX * 0.95, uy = cy - state.evaY * 0.95;
+      ictx.fillStyle = '#ffffff';
+      ictx.beginPath(); ictx.arc(ux, uy, 4, 0, Math.PI * 2); ictx.fill();
+      ictx.strokeStyle = '#ffffff'; ictx.beginPath();
+      ictx.moveTo(ux, uy); ictx.lineTo(ux + Math.sin(state.evaYaw) * 12, uy - Math.cos(state.evaYaw) * 12); ictx.stroke();
+    }
+
+    else {
+      // Earth-Moon-L2 Optical Trajectory Schematic (Acts 5, 6, 7)
+      const ex = 44, ey = cy;
+      const mx = w - 82, my = cy;
+      const l2x = w - 26, l2y = cy - 38;
+      // Optical arcs
+      ictx.strokeStyle = 'rgba(245, 166, 35, 0.55)'; ictx.setLineDash([4, 4]); ictx.lineWidth = 1.6;
+      ictx.beginPath(); ictx.moveTo(mx + 14, my); ictx.lineTo(l2x, l2y); ictx.lineTo(ex, ey); ictx.stroke();
+      ictx.setLineDash([]);
+      // Animated photon pulse along L2 path
+      const phase = (state.met * 0.7) % 1;
+      const px = phase < 0.35
+        ? mx + 14 + (l2x - (mx + 14)) * (phase / 0.35)
+        : l2x + (ex - l2x) * ((phase - 0.35) / 0.65);
+      const py = phase < 0.35
+        ? my + (l2y - my) * (phase / 0.35)
+        : l2y + (ey - l2y) * ((phase - 0.35) / 0.65);
+      ictx.fillStyle = '#2ee6a6'; ictx.beginPath(); ictx.arc(px, py, 4, 0, Math.PI * 2); ictx.fill();
+
+      // Earth
+      ictx.fillStyle = '#3696f5'; ictx.beginPath(); ictx.arc(ex, ey, 16, 0, Math.PI * 2); ictx.fill();
+      // Moon (farside shaded on right)
+      ictx.fillStyle = '#8b95a3'; ictx.beginPath(); ictx.arc(mx, my, 12, 0, Math.PI * 2); ictx.fill();
+      ictx.fillStyle = '#0d131c'; ictx.beginPath(); ictx.arc(mx, my, 12, -Math.PI / 2, Math.PI / 2); ictx.fill();
+      // L2
+      ictx.fillStyle = '#38d9e8'; ictx.beginPath(); ictx.arc(l2x, l2y, 4.5, 0, Math.PI * 2); ictx.fill();
+
+      ictx.fillStyle = '#edf3fa'; ictx.font = '700 9px monospace'; ictx.textAlign = 'center';
+      ictx.fillText('EARTH', ex, ey + 28);
+      ictx.fillText('FARSIDE', mx, my + 24);
+      ictx.fillText('L2', l2x, l2y - 9);
+      ictx.fillStyle = '#f5a623';
+      ictx.fillText('384,400 KM · T+1.28s ONE-WAY', cx, h - 10);
+    }
+  }
+
+  /* =========================================================================
+     14. EVENT LISTENERS & MAIN ANIMATION LOOP
+     ========================================================================= */
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (e.code === 'Space' && ['INPUT', 'BUTTON'].indexOf(activeTag) === -1) {
+      e.preventDefault();
+    }
+    if (state.autoDemo && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(e.code)) {
+      stopAutoDemo();
+    }
+    if (e.code === 'KeyH') toggleFocusMode();
+    if (e.code === 'KeyT') {
+      state.sasEnabled = !state.sasEnabled;
+      audio.playSwitchClick();
+      addLog(`[SAS] 辅助阻尼 ${state.sasEnabled ? '开启' : '关闭'}`, 'cyan');
+      renderActUI();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  function toggleFocusMode() {
+    state.focusMode = !state.focusMode;
+    document.getElementById('spatialHud').classList.toggle('focus-mode', state.focusMode);
+    document.getElementById('btnFocusMode').classList.toggle('active-toggle', state.focusMode);
+    audio.playSwitchClick();
+  }
+
+  document.getElementById('btnFocusMode').onclick = toggleFocusMode;
+  document.getElementById('btnAudioToggle').onclick = () => {
+    audio.init();
+    audio.setMuted(!audio.muted);
+    const b = document.getElementById('btnAudioToggle');
+    b.textContent = audio.muted ? '🔇 声场 MUTED' : '🔊 声场 ON';
+    b.classList.toggle('btn-cyan', !audio.muted);
+    b.classList.toggle('btn-ghost', audio.muted);
+  };
+  document.getElementById('btnQuickReplay').onclick = fullReplay;
+  btnAutoDemo.onclick = () => { if (state.autoDemo) stopAutoDemo(); else startAutoDemo(); };
+
+  // Act Stepper quick jump
+  document.querySelectorAll('.act-pill').forEach(p => {
+    p.onclick = () => {
+      audio.init(); audio.playSwitchClick();
+      stopAutoDemo();
+      state.started = true;
+      document.getElementById('splashScreen').classList.add('hidden');
+      enterAct(Number(p.dataset.act));
+    };
+  });
+
+  // Right panel tab switch
+  document.querySelectorAll('.tab-btn').forEach(tb => {
+    tb.onclick = () => {
+      audio.playSwitchClick();
+      state.rightTab = tb.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === tb));
+      renderRightPanel();
+    };
+  });
+
+  // Splash Screen Buttons
+  const existingSave = readAndValidateSlot(SAVE_KEY) || readAndValidateSlot(SAVE_BAK);
+  if (existingSave && existingSave.valid) {
+    const bCont = document.getElementById('btnContinueSave');
+    bCont.style.display = 'inline-flex';
+    bCont.textContent = `↻ 读取原子存档 (${existingSave.payload.checkpoint})`;
+    bCont.onclick = () => {
+      audio.init(); audio.playPanelHum();
+      state.started = true;
+      document.getElementById('splashScreen').classList.add('hidden');
+      atomicLoad(true);
+    };
+  }
+
+  document.getElementById('btnStartManual').onclick = () => {
+    audio.init(); audio.playPanelHum();
+    state.started = true;
+    document.getElementById('splashScreen').classList.add('hidden');
+    enterAct(1);
+  };
+  document.getElementById('btnStartAuto').onclick = () => startAutoDemo();
+
+  // Initialize preview canvas behind splash screen
+  enterAct(1, true);
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    updateSimulation(dt);
+    renderMainViewport();
+    renderInstrumentCanvas();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

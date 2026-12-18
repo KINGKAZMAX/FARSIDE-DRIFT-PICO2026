@@ -643,6 +643,8 @@ $defaultEngineUpdates = [ordered]@{
     "/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" = @(
         @{ Key = "PackageName";                         Value = "com.farsidedrift.pico2026" },
         @{ Key = "ApplicationDisplayName";              Value = "FARSIDE DRIFT" },
+        @{ Key = "StoreVersion";                        Value = "2" },
+        @{ Key = "VersionDisplayName";                  Value = "V2.0.0" },
         @{ Key = "MinSDKVersion";                       Value = "$AndroidMinSdk" },
         @{ Key = "TargetSDKVersion";                    Value = "$AndroidTargetSdk" },
         @{ Key = "bBuildForArm64";                      Value = "True" },
@@ -652,12 +654,12 @@ $defaultEngineUpdates = [ordered]@{
         @{ Key = "bSupportsVulkanSM5";                  Value = "False" },
         @{ Key = "bDetectVulkanByDefault";              Value = "True" },
         @{ Key = "bBuildForES31";                       Value = "False" },
-        @{ Key = "bPackageDataInsideApk";               Value = "False" },
+        @{ Key = "bPackageDataInsideApk";               Value = "True" },
         @{ Key = "bDisableVerifyOBBOnStartUp";          Value = "False" },
         @{ Key = "bUseExternalFilesDirForUEGameFiles";  Value = "True" },
         @{ Key = "bFullScreen";                         Value = "True" },
         @{ Key = "Orientation";                         Value = "Landscape" },
-        @{ Key = "ExtraApplicationSettings";            Value = '<meta-data android:name="pvr.app.type" android:value="vr" />' }
+        @{ Key = "ExtraApplicationSettings";            Value = '<meta-data android:name="pvr.app.type" android:value="vr" />\n<meta-data android:name="controller" android:value="1" />' }
     )
     "/Script/AndroidPlatformEditor.AndroidSDKSettings" = @(
         @{ Key = "SDKAPILevel"; Value = "latest" },
@@ -693,7 +695,7 @@ $defaultGameUpdates = [ordered]@{
         @{ Key = "ProjectDisplayedTitle"; Value = 'NSLOCTEXT("[/Script/EngineSettings]", "FarsideDriftTitle", "FARSIDE DRIFT")' },
         @{ Key = "CompanyName";           Value = "Farside Drift Team (PICO Space Program 2026)" },
         @{ Key = "Description";           Value = "First-person lunar orbital drift, farside blackout EVA, and Space Mailbox VR experience for PICO OpenXR." },
-        @{ Key = "ProjectVersion";        Value = "1.0.0" }
+        @{ Key = "ProjectVersion";        Value = "V2.0.0" }
     )
     "/Script/UnrealEd.ProjectPackagingSettings" = @(
         @{ Key = "bCookAll";                      Value = "False" },

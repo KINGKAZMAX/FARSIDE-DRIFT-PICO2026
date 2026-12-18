@@ -454,9 +454,48 @@ try {
         }
 
         $manifest.artifacts.android = @(Get-ArtifactInventory -Directory $androidArchiveDir -Extensions @(".apk", ".obb"))
-        if (($manifest.artifacts.android | Where-Object { $_.role -eq "pico_android_apk" } | Measure-Object).Count -eq 0) {
+        $apkArtifacts = @($manifest.artifacts.android | Where-Object { $_.role -eq "pico_android_apk" })
+        if ($apkArtifacts.Count -eq 0) {
             throw "Android packaging exited 0 but no .apk artifact was found in $androidArchiveDir"
         }
+
+        # ====================================================================
+        # Step 3.5: Automated PICO OpenXR / Vibe Lab APK Manifest Verification
+        # ====================================================================
+        $primaryApk = $apkArtifacts[0].path
+        $manifestAudit = [ordered]@{
+            apk_path          = $primaryApk
+            tool_used         = $null
+            has_pvr_vr        = $false
+            has_immersive_hmd = $false
+            has_controller    = $false
+            version_name_v200 = $false
+            dangerous_perms   = @()
+            status            = "SKIPPED_NO_AAPT2"
+        }
+        $aapt2Candidates = @()
+        if (-not [string]::IsNullOrWhiteSpace($env:ANDROID_HOME) -and (Test-Path -LiteralPath (Join-Path $env:ANDROID_HOME "build-tools"))) {
+            $aapt2Candidates += Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME "build-tools") -Filter "aapt2.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+        }
+        $aapt2Exe = $aapt2Candidates | Sort-Object -Descending | Select-Object -First 1
+        if ($aapt2Exe) {
+            $manifestDumpLog = Join-Path $logDir "05b_apk_manifest_xmltree.log"
+            $dumpText = & $aapt2Exe dump xmltree $primaryApk --file AndroidManifest.xml 2>&1 | Out-String
+            Write-Utf8NoBom -Path $manifestDumpLog -Content $dumpText
+            $manifestAudit.tool_used = $aapt2Exe
+            $manifestAudit.has_pvr_vr = ($dumpText -match 'pvr\.app\.type')
+            $manifestAudit.has_immersive_hmd = ($dumpText -match 'org\.khronos\.openxr\.intent\.category\.IMMERSIVE_HMD')
+            $manifestAudit.has_controller = ($dumpText -match '"controller"')
+            $manifestAudit.version_name_v200 = ($dumpText -match 'V2\.0\.0')
+            foreach ($perm in @("RECORD_AUDIO", "CAMERA", "MANAGE_EXTERNAL_STORAGE", "ACCESS_FINE_LOCATION")) {
+                if ($dumpText -match $perm) { $manifestAudit.dangerous_perms += $perm }
+            }
+            $manifestAudit.status = if ($manifestAudit.has_pvr_vr -and $manifestAudit.has_immersive_hmd -and $manifestAudit.version_name_v200 -and $manifestAudit.dangerous_perms.Count -eq 0) { "PASS" } else { "WARN_CHECK_MANIFEST" }
+            Write-Host ("[AUDIT] APK Manifest check ({0}): pvr.vr={1} IMMERSIVE_HMD={2} controller={3} V2.0.0={4} dangerousPerms={5}" -f $manifestAudit.status, $manifestAudit.has_pvr_vr, $manifestAudit.has_immersive_hmd, $manifestAudit.has_controller, $manifestAudit.version_name_v200, ($manifestAudit.dangerous_perms -join ",")) -ForegroundColor Cyan
+        } else {
+            Write-Host "[WARN] aapt2.exe not found under ANDROID_HOME\build-tools; skipped automated AndroidManifest.xml audit." -ForegroundColor Yellow
+        }
+        $manifest["android_manifest_audit"] = $manifestAudit
     }
 
     $manifest.overall_status = "SUCCEEDED"

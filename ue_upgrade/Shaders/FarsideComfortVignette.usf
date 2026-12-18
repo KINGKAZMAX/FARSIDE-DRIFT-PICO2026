@@ -1,0 +1,159 @@
+// Copyright (c) 2026 FARSIDE DRIFT / PICO Space Program 2026 Team.
+// Original foundation derived with full disclosure from 《望宇逐月 Cosmic Embodiment》 (SpaceVR_ShouBing, 2025).
+//
+// FarsideComfortVignette.usf
+// Mobile-Vulkan-friendly HLSL custom shader nodes for Unreal Engine 5.5
+// (Target: PICO 4 Ultra / Snapdragon XR2+ Gen 2, Forward Shading + 4x MSAA + Mobile Multi-View, 72/90 Hz)
+//
+// Features:
+//   - C1-continuous smoothstep radial comfort tunnel with degenerate-radius guard
+//   - Zero-banding 8-bit/sRGB micro-dither using Jimenez Interleaved Gradient Noise (IGN)
+//   - Gradient-windowed dither (4 * m * (1 - m)) guarantees EXACT 0.0 alpha inside the clear
+//     central FOV and when VignetteIntensity == 0 (zero phantom static grain at rest)
+//   - Dual-path rendering:
+//       Path A: Head-locked Translucent Unlit stereo visor quad (works natively under
+//               PICO 4 Ultra r.MobileHDR=False + 4x MSAA + Mobile Multi-View; 0 SceneTexture)
+//       Path B: PostProcess Material Blendable (Win64 DX12 / PCVR / r.MobileHDR=True)
+//   - Zero texture fetches (0 TEX), zero dynamic branches (0 BR), ~12-14 ALU ops
+//
+// Parameter Contract (driven by UFarsideVisualFXComponent):
+//   Scalar: VignetteIntensity [0..1], VignetteInnerRadius [0.25..0.85],
+//           VignetteOuterRadius [0.55..1.10], VignetteAspectRatio (1.0 VR / 1.778 16:9)
+//   Vector: VignetteColor (Linear RGB, default #0B1118 linear approx = 0.008, 0.012, 0.020)
+//
+// Verification Status: [PENDING WINDOWS SHADER COMPILE] (UE 5.5 DXC SM6 & Vulkan Mobile SPIR-V)
+
+#ifndef FARSIDE_COMFORT_VIGNETTE_USF
+#define FARSIDE_COMFORT_VIGNETTE_USF
+
+/**
+ * Evaluates the anti-banded radial comfort vignette opacity alpha in [0..1].
+ *
+ * @param UV                 Normalized [0..1] quad UV (Path A) or ViewportUV (Path B).
+ * @param ScreenPosPixels    Pixel-space coordinates (e.g. Parameters.SvPosition.xy in UE Custom Node).
+ * @param InnerRadius        Clear central cone radius in normalized half-FOV units (e.g. 0.34..0.78).
+ * @param OuterRadius        Outer full-tunnel radius (> InnerRadius; guarded against degeneracy).
+ * @param VignetteIntensity  Master smoothed intensity from UFarsideVisualFXComponent [0..1].
+ * @param AspectRatio        X-axis aspect ratio (1.0 for square 2160x2160 PICO per-eye; 1.778 for 16:9).
+ */
+float FarsideEvaluateComfortVignetteMask(
+	float2 UV,
+	float2 ScreenPosPixels,
+	float InnerRadius,
+	float OuterRadius,
+	float VignetteIntensity,
+	float AspectRatio)
+{
+	// [Ops 1-2] Centered aspect-corrected radial distance (0 at optical center, 1 at vertical edge)
+	float2 centered    = (UV * 2.0 - 1.0) * float2(AspectRatio, 1.0);
+	float radialDist   = length(centered);
+
+	// [Ops 3-6] C1-continuous smoothstep transition with zero-width guard
+	float safeOuter    = max(OuterRadius, InnerRadius + 0.001);
+	float rawMask      = smoothstep(InnerRadius, safeOuter, radialDist);
+
+	// [Ops 7-10] Screen-space Jimenez IGN micro-dither (0 TEX, 0 sin() SFU)
+	// Scaled to +/-0.75 LSB in 8-bit display space (1.5 / 255.0) to break sRGB dark-end mach banding
+	float ign          = frac(52.9829189 * frac(dot(ScreenPosPixels, float2(0.06711056, 0.00583715))));
+
+	// [Ops 11-13] Parabolic gradient window 4 * m * (1 - m):
+	//   - Strictly 0.0 when rawMask == 0.0 (central clear vision) or rawMask == 1.0 (full edge)
+	//   - Peaks at 1.0 mid-feather where 8-bit contour banding occurs
+	float gradWindow   = rawMask * (1.0 - rawMask) * 4.0;
+	float ditheredMask = rawMask + (ign - 0.5) * (1.5 / 255.0) * gradWindow;
+
+	// [Op 14] Scale by master intensity; strictly 0.0 whenever VignetteIntensity == 0
+	return saturate(ditheredMask * saturate(VignetteIntensity));
+}
+
+/**
+ * Path A (RECOMMENDED for PICO 4 Ultra Mobile Forward, r.MobileHDR=False + 4x MSAA + Multi-View):
+ * Head-locked Translucent Unlit stereo visor quad output (RGB = VignetteColor, A = Alpha).
+ * Requires ZERO post-process pass and ZERO SceneTexture reads.
+ */
+float4 FarsideEvaluateComfortVignetteVisorRGBA(
+	float2 UV,
+	float2 ScreenPosPixels,
+	float InnerRadius,
+	float OuterRadius,
+	float VignetteIntensity,
+	float AspectRatio,
+	float3 VignetteColor)
+{
+	float alpha = FarsideEvaluateComfortVignetteMask(
+		UV,
+		ScreenPosPixels,
+		InnerRadius,
+		OuterRadius,
+		VignetteIntensity,
+		AspectRatio);
+
+	return float4(VignetteColor, alpha);
+}
+
+/**
+ * Path B (Win64 DX12 / PCVR / r.MobileHDR=True):
+ * PostProcess Material Blendable composite over SceneColor.
+ */
+float3 FarsideApplyComfortVignettePostProcess(
+	float3 SceneColor,
+	float2 ViewportUV,
+	float2 ScreenPosPixels,
+	float InnerRadius,
+	float OuterRadius,
+	float VignetteIntensity,
+	float AspectRatio,
+	float3 VignetteColor)
+{
+	float alpha = FarsideEvaluateComfortVignetteMask(
+		ViewportUV,
+		ScreenPosPixels,
+		InnerRadius,
+		OuterRadius,
+		VignetteIntensity,
+		AspectRatio);
+
+	return lerp(SceneColor, VignetteColor, alpha);
+}
+
+#endif // FARSIDE_COMFORT_VIGNETTE_USF
+
+/*
+================================================================================
+UE 5.5 MATERIAL EDITOR — COPY-PASTE CUSTOM NODE SNIPPETS (MF_FarsideComfortVignette)
+================================================================================
+Path A — PICO 4 Ultra Mobile Forward (r.MobileHDR=False) Translucent Stereo Visor Quad:
+  Material Domain: Surface | Blend Mode: Translucent | Shading Model: Unlit
+  Disable Depth Test: True | Two Sided: False | Responsive AA / Separate Translucency: Off
+  Custom Node Output Type: CMOT_Float4 (wire .xyz -> Emissive Color, .w -> Opacity)
+  Inputs: UV (float2), InnerRadius (float), OuterRadius (float),
+          VignetteIntensity (float), AspectRatio (float), VignetteColor (float3)
+  Code (inline standalone — uses UE 5.5 Parameters.SvPosition.xy directly):
+    float2 centered    = (UV * 2.0 - 1.0) * float2(AspectRatio, 1.0);
+    float radialDist   = length(centered);
+    float safeOuter    = max(OuterRadius, InnerRadius + 0.001);
+    float rawMask      = smoothstep(InnerRadius, safeOuter, radialDist);
+    float ign          = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy, float2(0.06711056, 0.00583715))));
+    float gradWindow   = rawMask * (1.0 - rawMask) * 4.0;
+    float ditheredMask = rawMask + (ign - 0.5) * (1.5 / 255.0) * gradWindow;
+    float alpha        = saturate(ditheredMask * saturate(VignetteIntensity));
+    return float4(VignetteColor, alpha);
+
+Path B — Win64 DX12 / PCVR / r.MobileHDR=True PostProcess Material Blendable:
+  Material Domain: Post Process | Blendable Location: After Tonemapping
+  Custom Node Output Type: CMOT_Float3 (wire -> Emissive Color)
+  Inputs: SceneColor (float3 from SceneTexture:PostProcessInput0), ViewportUV (float2),
+          InnerRadius (float), OuterRadius (float), VignetteIntensity (float),
+          AspectRatio (float), VignetteColor (float3)
+  Code (inline standalone):
+    float2 centered    = (ViewportUV * 2.0 - 1.0) * float2(AspectRatio, 1.0);
+    float radialDist   = length(centered);
+    float safeOuter    = max(OuterRadius, InnerRadius + 0.001);
+    float rawMask      = smoothstep(InnerRadius, safeOuter, radialDist);
+    float ign          = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy, float2(0.06711056, 0.00583715))));
+    float gradWindow   = rawMask * (1.0 - rawMask) * 4.0;
+    float ditheredMask = rawMask + (ign - 0.5) * (1.5 / 255.0) * gradWindow;
+    float alpha        = saturate(ditheredMask * saturate(VignetteIntensity));
+    return lerp(SceneColor, VignetteColor, alpha);
+================================================================================
+*/

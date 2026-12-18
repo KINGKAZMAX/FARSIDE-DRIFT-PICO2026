@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><title>board_08</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 2560px; height: 1440px; overflow: hidden;
+  background: #060a12; color: #e6edf7;
+  font-family: "PingFang SC", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  position: relative; width: 2560px; height: 1440px; padding: 54px 72px 48px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(232,155,60,0.14), transparent 36%),
+    radial-gradient(circle at 12% 88%, rgba(78,201,212,0.10), transparent 40%),
+    linear-gradient(180deg, #070c16 0%, #05080f 100%);
+}
+.grid-bg {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(148,163,184,0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,0.16) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.header {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end;
+  border-bottom: 2px solid rgba(232,155,60,0.45); padding-bottom: 20px; margin-bottom: 28px;
+}
+.eyebrow {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-size: 18px; letter-spacing: 3.5px; color: #e89b3c; text-transform: uppercase; margin-bottom: 8px;
+}
+.title { font-size: 46px; font-weight: 700; letter-spacing: 0.5px; color: #f8fafc; }
+.subtitle { font-size: 20px; color: #94a3b8; margin-top: 6px; }
+.badge-row { display: flex; gap: 14px; align-items: center; }
+.badge {
+  font-family: "SF Mono", Menlo, monospace; font-size: 15px; padding: 9px 15px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid rgba(232,155,60,0.55); background: rgba(232,155,60,0.10); color: #fbbf24;
+}
+.badge.cyan { border-color: rgba(78,201,212,0.55); background: rgba(78,201,212,0.10); color: #67e8f9; }
+.badge.green { border-color: rgba(52,211,153,0.55); background: rgba(52,211,153,0.10); color: #6ee7b7; }
+.badge.red { border-color: rgba(248,113,113,0.55); background: rgba(248,113,113,0.10); color: #fca5a5; }
+.body { position: relative; z-index: 2; height: 1120px; }
+.panel {
+  background: rgba(13, 21, 35, 0.86); border: 1px solid rgba(148,163,184,0.24);
+  border-radius: 14px; padding: 24px 28px; box-shadow: 0 18px 42px rgba(0,0,0,0.45);
+}
+.panel-title {
+  font-size: 22px; font-weight: 700; color: #f1f5f9; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid rgba(148,163,184,0.18); padding-bottom: 10px;
+}
+.tag {
+  font-family: "SF Mono", Menlo, monospace; font-size: 13px; padding: 4px 10px; border-radius: 4px;
+  background: rgba(232,155,60,0.16); color: #fbbf24; border: 1px solid rgba(232,155,60,0.4);
+}
+.tag.cyan { background: rgba(78,201,212,0.14); color: #67e8f9; border-color: rgba(78,201,212,0.4); }
+.tag.green { background: rgba(52,211,153,0.14); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+.tag.red { background: rgba(248,113,113,0.14); color: #fca5a5; border-color: rgba(248,113,113,0.4); }
+.mono { font-family: "SF Mono", "JetBrains Mono", Menlo, monospace; }
+.footer {
+  position: absolute; bottom: 26px; left: 72px; right: 72px; z-index: 2;
+  display: flex; justify-content: space-between; font-family: "SF Mono", Menlo, monospace;
+  font-size: 15px; color: #64748b; border-top: 1px solid rgba(148,163,184,0.18); padding-top: 12px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 17px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(148,163,184,0.15); vertical-align: top; }
+th { color: #fbbf24; font-family: "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 1px; background: rgba(232,155,60,0.08); }
+</style></head>
+<body><div class="canvas"><div class="grid-bg"></div>
+<div class="header">
+  <div>
+    <div class="eyebrow">SHEET 08 // LIVE VERIFICATION & SUBMISSION GATE TRACKER</div>
+    <div class="title">Windows 实机运行截图、30 分钟压测指标与 Vibe Lab 提交状态总看板</div>
+    <div class="subtitle">严格诚实披露：区分「已完成验证」与「待 Windows SSH 实机回传」，绝不虚构任何未实测数据</div>
+  </div>
+  <div class="badge-row"><span class="badge red">DEADLINE: 2026-12-19 09:00 CST</span><span class="badge cyan">PHASE 1+2 ON MAC</span><span class="badge">LIVE SYNC BOARD</span></div>
+</div>
+<div class="body">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:26px; height: 100%;">
+      <div class="panel">
+        <div class="panel-title"><span>里程碑验收状态清单 (TRUTHFUL STATUS MATRIX)</span><span class="tag">LIVE AUDIT</span></div>
+        <table>
+          <tr><th>交付项</th><th>当前状态</th><th>位置 / 证据</th></tr>
+          <tr><td>设计圣经与 7 幕双语剧本</td><td><span class="tag green">DONE</span></td><td class="mono">docs/01_*.md, 02_*.md</td></tr>
+          <tr><td>UE 5.5 OpenXR C++ 模块 (5,829L)</td><td><span class="tag green">DONE</span></td><td class="mono">ue_upgrade/Source/FarsideDriftCore</td></tr>
+          <tr><td>Windows 构建/装配/压测脚本 (3,436L)</td><td><span class="tag green">DONE</span></td><td class="mono">scripts/windows/00~04</td></tr>
+          <tr><td>历史获奖迭代证明与开源 README</td><td><span class="tag green">DONE</span></td><td class="mono">docs/04_*.md, README.md</td></tr>
+          <tr><td>Vibe Lab 7 套主视觉/详情图</td><td><span class="tag green">DONE</span></td><td class="mono">vibelab/assets/*.jpg (规格已验)</td></tr>
+          <tr><td>PICO CLI 1.0.0 中国区工具链</td><td><span class="tag green">DONE</span></td><td class="mono">pico-release-cli-cn 0.1.16</td></tr>
+          <tr><td>对抗首席代码与合规审校</td><td><span class="tag green">DONE · 17 FIX</span></td><td class="mono">docs/06_PHASE1_ADVERSARIAL_AUDIT.md</td></tr>
+          <tr><td>Figma Pro 团队全资产同步</td><td><span class="tag green">DONE · 17/17</span></td><td class="mono">figma.com/design/y89rIdvjJJCTzIGBJM32yG</td></tr>
+          <tr><td>GitHub 公开仓库上线</td><td><span class="tag green">LIVE · 0eff6f3</span></td><td class="mono">KINGKAZMAX/FARSIDE-DRIFT-PICO2026</td></tr>
+          <tr><td>Windows SSH 连接与环境体检</td><td><span class="tag red">BLOCKED: SSH</span></td><td class="mono">待 DESKTOP-CIOST8O 连入 Tailscale</td></tr>
+          <tr><td>UE 5.5 编译打包 Win64 + APK</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">scripts/windows/RUN_ALL_ON_WINDOWS.ps1</td></tr>
+          <tr><td>30 分钟连续稳定性压测 &amp; 实机图</td><td><span class="tag red">PENDING WIN</span></td><td class="mono">Saved/SoakTest/Screenshots/*.png</td></tr>
+          <tr><td>PICO 账号登录与 Vibe Lab 提交</td><td><span class="tag red">BLOCKED: SSO</span></td><td class="mono">待用户本人短信登录 sso.picoxr.com</td></tr>
+        </table>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        <div class="panel" style="flex:1;">
+          <div class="panel-title"><span>Windows 实机运行截屏回传占位区 (4× SOAK CAPTURE SLOTS)</span><span class="tag red">AWAITING WINDOWS SSH</span></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px; height: 420px; margin-top:10px;">
+            <div style="border:2px dashed #475569; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#09101d; padding:16px; text-align:center;">
+              <div class="mono" style="color:#fbbf24; font-size:18px; font-weight:700;">SLOT T+01m // ACT 1-2</div>
+              <div style="color:#94a3b8; font-size:15px; margin-top:8px;">轨道唤醒与座舱三空间窗实机截图<br>[PENDING WINDOWS EXECUTION]</div>
+            </div>
+            <div style="border:2px dashed #475569; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#09101d; padding:16px; text-align:center;">
+              <div class="mono" style="color:#67e8f9; font-size:18px; font-weight:700;">SLOT T+10m // ACT 3-4</div>
+              <div style="color:#94a3b8; font-size:15px; margin-top:8px;">手动着陆与月面 1/6G 修复信标实机图<br>[PENDING WINDOWS EXECUTION]</div>
+            </div>
+            <div style="border:2px dashed #475569; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#09101d; padding:16px; text-align:center;">
+              <div class="mono" style="color:#fbbf24; font-size:18px; font-weight:700;">SLOT T+20m // ACT 5</div>
+              <div style="color:#94a3b8; font-size:15px; margin-top:8px;">太空邮箱投递与地球回信实机图<br>[PENDING WINDOWS EXECUTION]</div>
+            </div>
+            <div style="border:2px dashed #475569; border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#09101d; padding:16px; text-align:center;">
+              <div class="mono" style="color:#6ee7b7; font-size:18px; font-weight:700;">SLOT T+29m // 30M SOAK PASS</div>
+              <div style="color:#94a3b8; font-size:15px; margin-top:8px;">30 分钟零崩溃遥测与结局实机图<br>[PENDING WINDOWS EXECUTION]</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>Vibe Lab &amp; 官网最终提交通道检查</span><span class="tag cyan">PRE-SUBMIT CHECK</span></div>
+          <p style="font-size:16px; color:#cbd5e1; line-height:1.7;">
+            • <b>必填作品描述前缀</b>：<span style="color:#fbbf24;">【PICO Space Program 参赛作品】</span><br>
+            • <b>官方 CLI 一键发布链</b>：<span class="mono">pico-cli auth login</span> → <span class="mono">pico-release-cli-cn add</span> → <span class="mono">commit</span> → 用户预览确认 → <span class="mono">push</span><br>
+            • <b>官网确认弹窗 4 字段</b>：报名 11 位手机号 · 作品名称 <span class="mono">FARSIDE DRIFT</span> · 对应 GitHub 仓库链接 · 是否已提交 Vibe Lab = <b style="color:#6ee7b7;">是</b>
+          </p>
+        </div>
+      </div>
+    </div>
+    </div>
+<div class="footer">
+  <span>PICO SPACE PROGRAM 2026 // FARSIDE DRIFT // TRACK: IMMERSIVE CONTENT (UNREAL ENGINE 5.5 + OPENXR)</span>
+  <span>SHEET 08 / 08 · LIVE TELEMETRY & HONEST STATUS DISCLOSURE</span>
+</div>
+</div></body></html>

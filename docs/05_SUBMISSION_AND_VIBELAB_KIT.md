@@ -205,7 +205,7 @@ cp vibelab/vibelab.template.yaml vibelab/vibelab.local.yaml
 | :--- | :--- | :--- | :--- |
 | **手机号（Phone Number）** | `<FILL_SUBMITTER_PHONE_NUMBER>` | 仅在官网弹窗与本地私密配置填写，**严禁写入公开 GitHub 仓库** | `[USER INPUT AT SUBMIT]` |
 | **作品名称（Work Name）** | **`FARSIDE DRIFT`** | 必须与 Vibe Lab 标题、GitHub README 标题逐字符一致 | `READY` |
-| **GitHub 仓库地址（GitHub URL）** | `<FILL_PUBLIC_GITHUB_REPO_URL>` | 仓库必须设为 **Public（公开）**，且包含最终锁定 Commit ID 与 `docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md` | `[PENDING GIT PUSH]` |
+| **GitHub 仓库地址（GitHub URL）** | `https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026` | 仓库已设为 **Public（公开）**，包含完整 `FarsideDriftCore` 源码与 `docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md` | `VERIFIED (PUBLIC)` |
 | **是否已上传 Vibe Lab 并确认发布（Vibe Lab Confirmed）** | **`是`** | ⚠️ **仅在 `pico-cli` / Vibe Lab 平台上传成功并拿到发布回执后方可选择“是”** | `[PENDING VIBELAB UPLOAD]` |
 
 ---

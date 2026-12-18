@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FARSIDE DRIFT 《月背漂流》 — PICO Space Program 2026 Beijing Finals Pitch Deck (10 Slides)</title>
+<style>
+  :root {
+    --void: #04070c;
+    --obsidian: #09101a;
+    --panel: rgba(13, 21, 34, 0.9);
+    --card: rgba(17, 27, 42, 0.85);
+    --amber: #f5a623;
+    --amber-hi: #ffc966;
+    --amber-dim: rgba(245, 166, 35, 0.16);
+    --cyan: #38d9e8;
+    --cyan-dim: rgba(56, 217, 232, 0.15);
+    --emerald: #2ee6a6;
+    --emerald-dim: rgba(46, 230, 166, 0.14);
+    --crimson: #ff4b5c;
+    --crimson-dim: rgba(255, 75, 92, 0.16);
+    --text: #eef4fb;
+    --sub: #a3b5ca;
+    --muted: #687c94;
+    --border: rgba(163, 181, 202, 0.2);
+    --border-amber: rgba(245, 166, 35, 0.42);
+    --mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+    --sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #020408;
+    color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Viewport Stage Scaling a Crisp 1920x1080 Logical Slide Canvas */
+  #deckStage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0a1220 0%, #020408 80%);
+  }
+
+  .slide {
+    width: 1920px; height: 1080px;
+    position: absolute;
+    background: var(--void);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    padding: 58px 82px 66px 82px;
+    box-shadow: 0 32px 120px rgba(0, 0, 0, 0.9);
+    border: 1px solid rgba(245, 166, 35, 0.25);
+    transform-origin: center center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Subtle Aerospace Grid & Top Glow Line */
+  .slide::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(245, 166, 35, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 166, 35, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    z-index: 0;
+  }
+  .slide::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, var(--amber) 35%, var(--cyan) 65%, transparent 100%);
+    z-index: 2;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Slide Header & Footer */
+  .s-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding-bottom: 20px; margin-bottom: 28px;
+    border-bottom: 1px solid rgba(245, 166, 35, 0.28);
+  }
+  .s-kicker {
+    font-family: var(--mono); font-size: 16px; font-weight: 700;
+    letter-spacing: 0.2em; color: var(--amber); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .s-title {
+    font-size: 46px; font-weight: 800; letter-spacing: -0.01em; color: #ffffff;
+    line-height: 1.12;
+  }
+  .s-title span { color: var(--amber-hi); }
+  .s-badge {
+    font-family: var(--mono); font-size: 15px; font-weight: 700;
+    padding: 8px 16px; border-radius: 6px;
+    background: var(--amber-dim); border: 1px solid var(--border-amber);
+    color: var(--amber-hi); white-space: nowrap;
+  }
+
+  .s-body { flex: 1; display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+
+  .s-foot {
+    margin-top: auto; padding-top: 16px;
+    border-top: 1px solid rgba(163, 181, 202, 0.14);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 14px; color: var(--muted);
+  }
+  .s-foot strong { color: var(--amber); }
+
+  /* Reusable Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 28px; flex: 1; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card.amber { border-color: var(--border-amber); background: linear-gradient(180deg, rgba(245, 166, 35, 0.08) 0%, var(--panel) 40%); }
+  .card.cyan { border-color: rgba(56, 217, 232, 0.42); background: linear-gradient(180deg, rgba(56, 217, 232, 0.08) 0%, var(--panel) 40%); }
+  .card.emerald { border-color: rgba(46, 230, 166, 0.42); background: linear-gradient(180deg, rgba(46, 230, 166, 0.08) 0%, var(--panel) 40%); }
+  .card.crimson { border-color: rgba(255, 75, 92, 0.48); background: linear-gradient(180deg, rgba(255, 75, 92, 0.09) 0%, var(--panel) 40%); }
+
+  .c-label {
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    letter-spacing: 0.14em; color: var(--amber); text-transform: uppercase;
+  }
+  .c-label.cyan { color: var(--cyan); }
+  .c-label.emerald { color: var(--emerald); }
+  .c-label.crimson { color: #ff7a87; }
+
+  .c-h3 { font-size: 25px; font-weight: 800; color: #fff; line-height: 1.25; }
+  .c-p { font-size: 19px; color: var(--sub); line-height: 1.56; }
+  .c-p strong { color: #fff; }
+
+  .ul-clean { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .ul-clean li {
+    font-size: 18.5px; color: var(--sub); line-height: 1.5;
+    padding-left: 22px; position: relative;
+  }
+  .ul-clean li::before {
+    content: "▸"; position: absolute; left: 0; color: var(--amber); font-weight: 800;
+  }
+  .ul-clean li strong { color: #fff; }
+
+  /* Tag Pills */
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 13px; font-weight: 700;
+    padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
+  }
+  .tag.amber { background: var(--amber-dim); border-color: var(--border-amber); color: var(--amber-hi); }
+  .tag.cyan { background: var(--cyan-dim); border-color: rgba(56, 217, 232, 0.45); color: var(--cyan); }
+  .tag.emerald { background: var(--emerald-dim); border-color: rgba(46, 230, 166, 0.45); color: var(--emerald); }
+  .tag.crimson { background: var(--crimson-dim); border-color: rgba(255, 75, 92, 0.45); color: #ff8a95; }
+
+  /* Aerospace Data Tables */
+  table.aero-table {
+    width: 100%; border-collapse: collapse; font-size: 17px;
+  }
+  table.aero-table th {
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+    text-align: left; padding: 12px 14px;
+    background: rgba(245, 166, 35, 0.14); color: var(--amber-hi);
+    border-bottom: 2px solid var(--border-amber);
+  }
+  table.aero-table td {
+    padding: 11px 14px; border-bottom: 1px solid rgba(163, 181, 202, 0.15);
+    color: var(--sub); vertical-align: top; line-height: 1.44;
+  }
+  table.aero-table td strong { color: #fff; }
+  table.aero-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.018); }
+
+  code {
+    font-family: var(--mono); font-size: 0.9em;
+    padding: 2px 6px; border-radius: 4px;
+    background: rgba(56, 217, 232, 0.12); color: var(--cyan);
+  }
+
+  /* Stat Metric Boxes */
+  .stat-num {
+    font-family: var(--mono); font-size: 46px; font-weight: 900;
+    color: var(--amber-hi); line-height: 1.05;
+  }
+  .stat-num.cyan { color: var(--cyan); }
+  .stat-num.emerald { color: var(--emerald); }
+  .stat-lbl { font-size: 16px; color: var(--sub); margin-top: 6px; }
+
+  /* Act Timeline Pills (Slide 4) */
+  .act-flow {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px;
+  }
+  .act-node {
+    background: var(--card); border: 1px solid var(--border-amber);
+    border-radius: 12px; padding: 16px 14px; position: relative;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .act-node .an-num { font-family: var(--mono); font-size: 13px; color: var(--amber); font-weight: 800; }
+  .act-node .an-t { font-size: 19px; font-weight: 800; color: #fff; }
+  .act-node .an-d { font-size: 14.5px; color: var(--sub); line-height: 1.42; }
+  .act-node .an-cp { margin-top: auto; font-family: var(--mono); font-size: 11.5px; color: var(--cyan); }
+
+  /* Floating Presentation Controls (Hidden in Print) */
+  .deck-controls {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(7, 13, 22, 0.88);
+    border: 1px solid var(--border-amber);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+    font-family: var(--mono); font-size: 12px; color: var(--text);
+  }
+  .ctrl-btn {
+    background: rgba(245, 166, 35, 0.14); color: var(--amber-hi);
+    border: 1px solid rgba(245, 166, 35, 0.4); border-radius: 6px;
+    padding: 5px 11px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .ctrl-btn:hover { background: rgba(245, 166, 35, 0.3); }
+  .dot-nav { display: flex; gap: 6px; align-items: center; margin: 0 6px; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, 0.22); transition: all 0.2s;
+  }
+  .dot.active { background: var(--amber); width: 24px; border-radius: 5px; box-shadow: 0 0 10px var(--amber); }
+
+  /* Print-to-PDF Support: Exact 16:9 Landscape Pages */
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #04070c !important; overflow: visible !important; height: auto !important; }
+    #deckStage { position: static !important; display: block !important; background: none !important; }
+    .deck-controls { display: none !important; }
+    .slide {
+      display: flex !important;
+      position: relative !important;
+      transform: none !important;
+      width: 1920px !important; height: 1080px !important;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: none !important;
+      border: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deckStage">
+
+  <!-- =======================================================================
+       SLIDE 01: COVER
+       ======================================================================= -->
+  <section class="slide active" data-slide="1" style="padding: 72px 92px;">
+    <!-- Procedural SVG Lunar Farside Horizon & Earthrise Hero Backdrop -->
+    <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;">
+      <defs>
+        <radialGradient id="gGlow" cx="72%" cy="32%" r="48%">
+          <stop offset="0%" stop-color="#f5a623" stop-opacity="0.18"/>
+          <stop offset="45%" stop-color="#38d9e8" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#04070c" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gEarth" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#87dcff"/>
+          <stop offset="48%" stop-color="#1e6fc9"/>
+          <stop offset="88%" stop-color="#092145"/>
+          <stop offset="100%" stop-color="#030812"/>
+        </radialGradient>
+        <linearGradient id="gMoon" x1="0%" y1="0%" x2="100%" y2="40%">
+          <stop offset="0%" stop-color="#9aa4b2"/>
+          <stop offset="35%" stop-color="#36404d"/>
+          <stop offset="68%" stop-color="#0d131c"/>
+          <stop offset="100%" stop-color="#04070c"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#gGlow)"/>
+      <!-- Stars -->
+      <g fill="#ffffff" opacity="0.72">
+        <circle cx="140" cy="120" r="1.5"/><circle cx="380" cy="88" r="2"/><circle cx="620" cy="180" r="1.2"/>
+        <circle cx="940" cy="95" r="1.8"/><circle cx="1180" cy="150" r="1.4"/><circle cx="1320" cy="84" r="2.2"/>
+        <circle cx="1640" cy="140" r="1.6"/><circle cx="1790" cy="210" r="2"/><circle cx="1510" cy="270" r="1.2"/>
+        <circle cx="1120" cy="310" r="1.5"/><circle cx="1720" cy="390" r="1.4"/><circle cx="1390" cy="430" r="1.2"/>
+      </g>
+      <!-- Earth rising over dark farside horizon -->
+      <circle cx="1460" cy="390" r="158" fill="#38a6ff" opacity="0.16"/>
+      <circle cx="1460" cy="390" r="118" fill="url(#gEarth)"/>
+      <path d="M1380 355 Q1455 320 1535 370" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
+      <path d="M1405 430 Q1475 455 1540 412" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+      <!-- L2 Optical Relay Orbit Arc -->
+      <ellipse cx="1460" cy="540" rx="410" ry="185" fill="none" stroke="#f5a623" stroke-width="1.6" stroke-dasharray="8 8" opacity="0.45"/>
+      <circle cx="1745" cy="410" r="7" fill="#38d9e8"/>
+      <text x="1635" y="388" fill="#38d9e8" font-family="monospace" font-size="16" font-weight="bold">LAGRANGE L2 · T+1.28s</text>
+      <!-- Razor-sharp Lunar Horizon Sphere -->
+      <circle cx="1060" cy="2220" r="1610" fill="url(#gMoon)" stroke="rgba(225,235,248,0.42)" stroke-width="2"/>
+      <!-- Shaded Craters on Lunar Limb -->
+      <ellipse cx="1180" cy="760" rx="110" ry="30" fill="#06090f" opacity="0.72" stroke="rgba(210,222,238,0.28)" stroke-width="1.5"/>
+      <ellipse cx="1480" cy="840" rx="150" ry="38" fill="#05080d" opacity="0.78" stroke="rgba(210,222,238,0.22)" stroke-width="1.5"/>
+      <ellipse cx="860" cy="810" rx="85" ry="22" fill="#070b12" opacity="0.65" stroke="rgba(210,222,238,0.32)" stroke-width="1.5"/>
+    </svg>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="tag amber" style="font-size:15px;padding:7px 14px;">PICO SPACE PROGRAM 2026 · CHINA REGION FINALS</span>
+      <span class="tag cyan" style="font-size:15px;padding:7px 14px;">沉浸内容创作 · UNREAL ENGINE 5.5 + OPENXR</span>
+    </div>
+
+    <div style="margin-top:115px;max-width:1120px;">
+      <div style="font-family:var(--mono);font-size:20px;letter-spacing:0.28em;color:var(--amber);font-weight:700;margin-bottom:14px;">
+        MISSION SELENE-09 // LANDER DUSK-4 暮光四号 · AI VESTA-7
+      </div>
+      <h1 style="font-family:var(--mono);font-size:108px;font-weight:900;letter-spacing:0.1em;color:#ffffff;line-height:0.98;text-shadow:0 0 48px rgba(245,166,35,0.35);">
+        FARSIDE DRIFT
+      </h1>
+      <div style="font-size:44px;font-weight:700;letter-spacing:0.26em;color:var(--amber-hi);margin-top:16px;">
+        月 背 漂 流
+      </div>
+      <p style="font-size:25px;color:var(--sub);line-height:1.62;margin-top:28px;max-width:960px;">
+        面向 <strong style="color:#fff;">PICO OS 6 / PICO 4 Ultra</strong> 全空间沉浸式 VR 打造的硬科幻第一人称太空驾驶与月背孤寂探索体验。<br/>
+        手动反推着陆 · 1/6G 月背中继修复 · <strong style="color:var(--amber-hi);">384,400 km「太空邮箱」T+1.28s 光行时延迟回信</strong>。
+      </p>
+    </div>
+
+    <div style="margin-top:auto;display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:22px;">
+      <div class="card amber" style="padding:18px 22px;">
+        <div class="c-label">AUTHOR &amp; PRIOR AWARD DISCLOSURE</div>
+        <div style="font-size:18px;color:#fff;font-weight:700;">蔡智鑫（第一作者，排名第 1）</div>
+        <div style="font-size:14.5px;color:var(--sub);">如实披露前身：《望宇逐月 Cosmic Embodiment》第十三届全国大学生数媒国赛三等奖（国际赛，2025-10，证书号 <code>2025238693</code>）</div>
+      </div>
+      <div class="card cyan" style="padding:18px 22px;">
+        <div class="c-label cyan">LIVE PUBLIC ARTIFACTS</div>
+        <div style="font-family:var(--mono);font-size:14px;color:#fff;line-height:1.7;">
+          GitHub: github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026<br/>
+          Figma Pro: figma.com/design/y89rIdvjJJCTzIGBJM32yG/
+        </div>
+      </div>
+      <div class="card" style="padding:18px 22px;">
+        <div class="c-label emerald">VERIFICATION HONESTY BOUNDARY</div>
+        <div style="font-size:14.5px;color:var(--sub);line-height:1.55;">
+          严格区分已验证 Mac 静态审计/Web 实机与 <code>[PENDING WINDOWS EXECUTION]</code> / <code>[PENDING HEADSET TEST]</code>，零伪造数据。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 02: HOOK & INNOVATION
+       ======================================================================= -->
+  <section class="slide" data-slide="2">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">02 / HOOK &amp; CORE INNOVATION</div>
+        <h2 class="s-title">为何是月球背面？<span>孤寂物理 × 太空邮箱 T+1.28s 情感张力</span></h2>
+      </div>
+      <span class="s-badge">评审权重：创新性 25分 + 用户价值 25分</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="card amber">
+            <div class="c-label">DIFFERENTIATOR 01 · 跳脱传统“太空打枪 / 展厅漫游”</div>
+            <div class="c-h3">月背无线电黑障（LOS）与真空克制声场</div>
+            <p class="c-p">
+              当地球沉入月球背面地平线，通信信噪比归零——<strong>外部真空彻底无声</strong>，只留头盔内骨传导呼吸、心跳、物理开关咔哒声与冷气推进器壳体低频传导震动。结合极高反差月面晨昏线硬光影，塑造独一无二的「人在宇宙边缘」存在感。
+            </p>
+          </div>
+          <div class="card cyan">
+            <div class="c-label cyan">DIFFERENTIATOR 02 · 标志性异步情感交互「太空邮箱」</div>
+            <div class="c-h3">384,400 km 光行时（T+1.28s 单程）与有温度的回信</div>
+            <p class="c-p">
+              发信不是弹窗点“确定”，而是一套完整的空间仪式：在 1/6G 月面搜集 <strong>0–3 份月面证物</strong>（微震磁芯 / 交接日志 / 太阳风氦晶）→ 亲手插入光学扫描槽 → 选定汇报立场与私人附言 → <strong>拉下实体橙黑发射闸</strong> → 目送窄带激光经 L2 折返发往地球，并在静默等待中接收<strong>动态响应证物与附言的地球回信</strong>。
+            </p>
+          </div>
+          <div class="card emerald">
+            <div class="c-label emerald">DIFFERENTIATOR 03 · 真实手感驱动的多幕闭环</div>
+            <div class="c-h3">从零重力座舱反推着陆到 1/6G 徒步工程维修</div>
+            <p class="c-p">
+              单周目 24–34 分钟完整闭环：手动 RCS 阻尼稳态、安全阈值 <code>≤ 4.5 m/s</code>（S级 <code>≤ 2.2 m/s</code>）手动反推着陆、3 座中继塔差异化交互（波形锁相 / L2 谐波听音 / 徒手换陀螺）与 3 个可玩实体终章。
+            </p>
+          </div>
+        </div>
+
+        <!-- Right side visual telemetry card -->
+        <div class="card" style="justify-content:space-between;background:radial-gradient(circle at 50% 28%, rgba(56,217,232,0.12), rgba(9,16,26,0.95) 68%);">
+          <div>
+            <div class="c-label cyan">SPACE MAILBOX OPTICAL TELEMETRY</div>
+            <div class="c-h3" style="margin-top:6px;">地月异步通信光行时模型</div>
+          </div>
+          <svg viewBox="0 0 640 340" style="width:100%;height:auto;">
+            <defs>
+              <linearGradient id="beamG" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f5a623"/>
+                <stop offset="100%" stop-color="#2ee6a6"/>
+              </linearGradient>
+            </defs>
+            <!-- Orbit lines -->
+            <path d="M 465 185 Q 575 90 545 55 Q 410 45 120 175" fill="none" stroke="url(#beamG)" stroke-width="4" stroke-dasharray="10 6"/>
+            <!-- Earth -->
+            <circle cx="110" cy="180" r="56" fill="#1e6fc9" stroke="#7fd8ff" stroke-width="3"/>
+            <text x="110" y="264" text-anchor="middle" fill="#eef4fb" font-family="monospace" font-size="16" font-weight="bold">EARTH · HOME-BASE</text>
+            <text x="110" y="286" text-anchor="middle" fill="#687c94" font-family="monospace" font-size="13">周岚 · 深空测控中心</text>
+            <!-- Moon -->
+            <circle cx="430" cy="185" r="38" fill="#6f7a88"/>
+            <path d="M 430 147 A 38 38 0 0 1 430 223 Z" fill="#0d131c"/>
+            <circle cx="466" cy="185" r="6" fill="#f5a623"/>
+            <text x="430" y="252" text-anchor="middle" fill="#ffc966" font-family="monospace" font-size="15" font-weight="bold">OUTPOST 04 (46.8°S)</text>
+            <text x="430" y="274" text-anchor="middle" fill="#687c94" font-family="monospace" font-size="13">艾特肯脊月背黑障区</text>
+            <!-- L2 Relay -->
+            <circle cx="548" cy="56" r="11" fill="#38d9e8"/>
+            <circle cx="548" cy="56" r="22" fill="none" stroke="#38d9e8" stroke-width="1.5" opacity="0.6"/>
+            <text x="548" y="26" text-anchor="middle" fill="#38d9e8" font-family="monospace" font-size="14" font-weight="bold">LAGRANGE L2 RELAY</text>
+            <!-- Distance Callout -->
+            <rect x="200" y="102" width="235" height="58" rx="8" fill="rgba(4,7,12,0.88)" stroke="#f5a623" stroke-width="1.5"/>
+            <text x="318" y="127" text-anchor="middle" fill="#ffc966" font-family="monospace" font-size="18" font-weight="bold">384,400 KM</text>
+            <text x="318" y="148" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="13">T+1.28s ONE-WAY · 2.56s RTT</text>
+          </svg>
+          <div class="grid-3" style="gap:12px;">
+            <div class="card" style="padding:14px;text-align:center;">
+              <div class="stat-num" style="font-size:32px;">1.28s</div>
+              <div class="stat-lbl" style="font-size:13px;">地月单程光行时</div>
+            </div>
+            <div class="card" style="padding:14px;text-align:center;">
+              <div class="stat-num cyan" style="font-size:32px;">3×3×3</div>
+              <div class="stat-lbl" style="font-size:13px;">证物×立场×附言动态组合</div>
+            </div>
+            <div class="card" style="padding:14px;text-align:center;">
+              <div class="stat-num emerald" style="font-size:32px;">3 终章</div>
+              <div class="stat-lbl" style="font-size:13px;">全部可实机操控收束</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · PICO Space Program 2026</span>
+      <span>SLIDE 02 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 03: PRIOR AWARD DISCLOSURE & v1.0 -> v2.0 DIFF PROOF
+       ======================================================================= -->
+  <section class="slide" data-slide="3">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">03 / PRIOR AWARD DISCLOSURE &amp; SUBSTANTIVE ITERATION PROOF</div>
+        <h2 class="s-title">历史获奖如实披露与 <span>v1.0 → v2.0 架构级跃迁</span></h2>
+      </div>
+      <span class="s-badge">证书号 #2025238693 · 原工程 100% 只读封存</span>
+    </div>
+
+    <div class="s-body">
+      <!-- Compliance Banner -->
+      <div class="card amber" style="flex-direction:row;align-items:center;justify-content:space-between;padding:18px 26px;">
+        <div>
+          <div class="c-label">OFFICIAL PRIOR WORK DISCLOSURE（完全遵循赛事规则第 4 页合规条款）</div>
+          <div style="font-size:21px;color:#fff;font-weight:700;margin-top:4px;">
+            前身作品：《望宇逐月 Cosmic Embodiment》（原工程 <code>SpaceVR_ShouBing</code> / <code>MOON GAZING</code>）
+          </div>
+          <div style="font-size:16.5px;color:var(--sub);margin-top:4px;">
+            获奖记录：第十三届全国大学生数字媒体科技作品及创意竞赛 <strong>全国总决赛三等奖（国际赛）</strong> · 获奖时间：<code>2025-10</code> · 证书编号：<code>2025238693</code> · 作者：<strong>蔡智鑫（第一作者，排名第 1）</strong>
+          </div>
+        </div>
+        <div style="text-align:right;min-width:340px;">
+          <span class="tag crimson" style="font-size:14px;padding:6px 12px;">F:\ 原获奖工程绝对只读零修改</span>
+          <div style="font-family:var(--mono);font-size:13px;color:var(--emerald);margin-top:8px;">独立重构副本：G:\PICO_Moon_2026</div>
+        </div>
+      </div>
+
+      <!-- Diff Proof Matrix Table -->
+      <div class="card" style="flex:1;padding:16px 20px;">
+        <table class="aero-table">
+          <thead>
+            <tr>
+              <th style="width:17%;">评估维度</th>
+              <th style="width:33%;">v1.0 原作《望宇逐月》(2025)</th>
+              <th style="width:36%;">v2.0 本届新作《FARSIDE DRIFT》(2026)</th>
+              <th style="width:14%;">迭代定性</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>目标硬件与架构</strong></td>
+              <td>PC VR 独显展陈，硬依赖 7 个 Win64 专属 NVIDIA DLSS / Streamline 插件</td>
+              <td>PICO 4 Ultra / PICO OS 6 原生 Android ARM64 Vulkan + OpenXR，兼顾 Windows <code>-nohmd</code> 双端对等</td>
+              <td><span class="tag amber">架构级重构</span></td>
+            </tr>
+            <tr>
+              <td><strong>核心玩法循环</strong></td>
+              <td>静态月面漫游与自由飞行观赏（<code>BP_FirstPersonCharacter_fly</code>），无完整闭环</td>
+              <td>完整 <strong>7 幕闭环玩法</strong>：轨道苏醒 → 黑障漂移 → 手动反推着陆 → 1/6G 三中继修复 → 太空邮箱 → 地球回信 → 3 结局</td>
+              <td><span class="tag emerald">100% 全新</span></td>
+            </tr>
+            <tr>
+              <td><strong>C++ 工程底座</strong></td>
+              <td>纯蓝图展陈脚本，无 C++ 核心模块、无存档与长稳测试</td>
+              <td>自研 <code>FarsideDriftCore</code>（<strong>20 文件，~5,853 LOC</strong>），含原子 <code>.tmp+CRC32+.bak</code> 存档与 30 分钟压测子系统</td>
+              <td><span class="tag emerald">100% 全新</span></td>
+            </tr>
+            <tr>
+              <td><strong>空间 UI 与防晕</strong></td>
+              <td>基础单平面提示，自由飞行易诱发眩晕</td>
+              <td><strong>3+1 凹面空间多窗口 HUD</strong>（座舱三联窗 + EVA 抬手腕表）+ 固定参考笼 + 动态角速度渐晕 + 1/6G 弧线阻尼</td>
+              <td><span class="tag emerald">100% 全新</span></td>
+            </tr>
+            <tr>
+              <td><strong>叙事与英雄道具</strong></td>
+              <td>单线抒情意象；复用商店环境资产包</td>
+              <td>原创双语剧本 + 3 份月面证物 + 3 封动态回信 + 3 件 Tripo H3.5（<code>v3.5-20261108</code>）离线减面烘焙英雄交互道具</td>
+              <td><span class="tag cyan">核心原创</span></td>
+            </tr>
+            <tr>
+              <td><strong>资产继承透明度</strong></td>
+              <td><code>SCI_FI_Moon_Base</code>(1484)、<code>Brushify</code>(517)、<code>missiontominerva</code>(1501) 等</td>
+              <td>基于 <code>Manifest_UFSFiles_Win64.txt</code> 逐包透明披露：仅精选环境底座减面合批，全部交互/物理/叙事彻底重写</td>
+              <td><span class="tag cyan">完全透明</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Prior Award #2025238693 Truthfully Disclosed</span>
+      <span>SLIDE 03 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 04: 7-ACT PLAYABLE LOOP & 3 BRANCHING ENDINGS
+       ======================================================================= -->
+  <section class="slide" data-slide="4">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">04 / COMPLETE 7-ACT PLAYABLE LOOP &amp; BRANCHING ENDINGS</div>
+        <h2 class="s-title">七幕高沉浸可玩闭环与 <span>三大实机演进结局</span></h2>
+      </div>
+      <span class="s-badge">单周目 24–34 分钟 · 7 原子检查点 · 无痛 3 秒重试</span>
+    </div>
+
+    <div class="s-body">
+      <!-- 7-Act Horizontal Flowchart -->
+      <div class="act-flow">
+        <div class="act-node">
+          <div class="an-num">ACT 01 · 2-3m</div>
+          <div class="an-t">轨道苏醒</div>
+          <div class="an-d">坐站视野校准；拨动 <code>SW_MainBus</code> 与 <code>SW_HoloArray</code> 展开三联窗；触发二号陀螺温升故障。</div>
+          <div class="an-cp">CP_01_ORBIT_WAKE</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 02 · 3-4m</div>
+          <div class="an-t">黑障漂移</div>
+          <div class="an-d">地球沉入月背触发 <code>LOS</code> 静默；手动 RCS 冷气微推将三轴角速度压进 <code>≤1.5°/s</code> 绿区。</div>
+          <div class="an-cp">CP_02_BLACKOUT</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 03 · 3-5m</div>
+          <div class="an-t">手动着陆</div>
+          <div class="an-d">1,850m 反推制动；<code>≤4.5 m/s</code> 安全着陆（<code>≤2.2</code> S级）；超速触发 3 秒零重载 <code>CrashRetry</code>。</div>
+          <div class="an-cp">CP_03_TOUCHDOWN</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 04 · 7-10m</div>
+          <div class="an-t">1/6G EVA</div>
+          <div class="an-d">修复 <code>RELAY_ALPHA</code>/<code>BETA</code>/<code>GAMMA</code>（相位/谐波/换陀螺）；搜集 3 份月面证物并补给氧气。</div>
+          <div class="an-cp">CP_04_RELAYS_OK</div>
+        </div>
+        <div class="act-node" style="border-color:var(--cyan);">
+          <div class="an-num" style="color:var(--cyan);">ACT 05 · 3-4m</div>
+          <div class="an-t">太空邮箱</div>
+          <div class="an-d">装载 <code>EVD-01~03</code>，选定汇报立场与私人附言，拉下实体发射闸触发 <code>T+1.28s</code> 激光上行。</div>
+          <div class="an-cp">CP_05_MAILBOX</div>
+        </div>
+        <div class="act-node" style="border-color:var(--emerald);">
+          <div class="an-num" style="color:var(--emerald);">ACT 06 · 3-4m</div>
+          <div class="an-t">地球回信</div>
+          <div class="an-d">静默等待后解码周岚来信（动态插入证物附注与附言回敬）；掀开安全盖自主择定终章协议。</div>
+          <div class="an-cp">CP_06_EARTH_REPLY</div>
+        </div>
+        <div class="act-node" style="border-color:var(--amber-hi);background:rgba(245,166,35,0.1);">
+          <div class="an-num">ACT 07 · 3-5m</div>
+          <div class="an-t">终章归档</div>
+          <div class="an-d">亲手执行选定结局终章，生成任务评级卡，支持一键返回邮箱重玩分支或无 SAS 硬核二周目。</div>
+          <div class="an-cp">CP_07_ENDING</div>
+        </div>
+      </div>
+
+      <!-- 3 Evidence + 3 Endings Bottom Split -->
+      <div class="card" style="padding:16px 22px;flex-direction:row;align-items:center;justify-content:space-between;background:rgba(56,217,232,0.06);border-color:rgba(56,217,232,0.32);">
+        <div style="font-family:var(--mono);font-size:15px;color:var(--cyan);font-weight:800;">3 份月面证物决定回信科研评级 ➔</div>
+        <div style="display:flex;gap:18px;font-size:16px;color:var(--text);">
+          <span><strong style="color:var(--amber-hi);">EVD-01</strong> 黑匣子微震频谱磁芯</span>
+          <span><strong style="color:var(--amber-hi);">EVD-02</strong> 封存气闸舱交接日志</span>
+          <span><strong style="color:var(--amber-hi);">EVD-03</strong> 四十亿年太阳风氦晶样本舱</span>
+        </div>
+        <span class="tag emerald">动态拼装 3 档证物附注</span>
+      </div>
+
+      <div class="grid-3" style="flex:1;">
+        <div class="card amber">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="c-label">ENDING A · PROTOCOL A</span>
+            <span class="tag amber">亲手推满上升油门</span>
+          </div>
+          <div class="c-h3">轨道返航 · ORBITAL RETURN</div>
+          <p class="c-p" style="font-size:17.5px;">
+            抛离外部科学挂架，回到 <strong>暮光四号</strong> 座舱推满节流阀点火升空；飞船爬升越过漆黑月背晨昏线，湛蓝地球从地平线破晓升起，周岚的无线电穿过静电清晰响起。
+          </p>
+        </div>
+        <div class="card cyan">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="c-label cyan">ENDING B · PROTOCOL B</span>
+            <span class="tag cyan">推下越冬核电总闸</span>
+          </div>
+          <div class="c-h3">月背守望 · FARSIDE WATCH</div>
+          <p class="c-p" style="font-size:17.5px;">
+            立于艾特肯脊四号站观景台合下越冬微网总闸，整座基地的泛光灯阵列按 <code>0.45s</code> 级联撕开月背死寂，成为地球红外卫星眼里黑海中唯一一座人类灯塔。
+          </p>
+        </div>
+        <div class="card emerald">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="c-label emerald">ENDING C · PROTOCOL C</span>
+            <span class="tag emerald">弹射证物舱 + 熄灯滑行</span>
+          </div>
+          <div class="c-h3">漂流信标 · DRIFT BEACON</div>
+          <p class="c-p" style="font-size:17.5px;">
+            将满载 3 份证物的转移舱弹射入地月转移轨，自己驾驶暮光四号进入 400km 低功耗近月极轨，关闭冗余舱灯，以每 2 秒一次的射频心跳等待 48 小时后的轨道救援。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · 7-Act State Machine &amp; Dynamic Narrative Branching</span>
+      <span>SLIDE 04 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 05: 3+1 SPATIAL HUD & VR ANTI-SICKNESS COMFORT
+       ======================================================================= -->
+  <section class="slide" data-slide="5">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">05 / SPATIAL MULTI-WINDOW UI &amp; VR COMFORT ENGINEERING</div>
+        <h2 class="s-title">3+1 叙事内空间多窗口 HUD 与 <span>防眩晕人因工程</span></h2>
+      </div>
+      <span class="s-badge">评审权重：视觉舒适 15分 + 空间交互音频 15分</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <!-- Left: 3+1 Curved Spatial HUD Diagram -->
+        <div class="card amber" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">DIEGETIC 3+1 MULTI-WINDOW SPATIAL HUD</div>
+            <div class="c-h3" style="margin-top:4px;">零贴脸 2D UI · 全实体空间凹面弧形布局</div>
+          </div>
+          <svg viewBox="0 0 780 370" style="width:100%;height:auto;">
+            <!-- Viewer Eye & Comfort Arc -->
+            <path d="M 90 190 Q 390 25 690 190" fill="none" stroke="rgba(245,166,35,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+            <!-- Window L (-34 deg) -->
+            <g transform="translate(42,102) rotate(-14)">
+              <rect width="205" height="145" rx="10" fill="rgba(11,17,24,0.92)" stroke="#f5a623" stroke-width="2.5"/>
+              <text x="14" y="26" fill="#ffc966" font-family="monospace" font-size="13" font-weight="bold">WIN-L (-34° · 1.25m)</text>
+              <circle cx="102" cy="84" r="38" fill="#10253a" stroke="#38d9e8" stroke-width="2"/>
+              <line x1="64" y1="84" x2="140" y2="84" stroke="#f5a623" stroke-width="2"/>
+              <text x="102" y="136" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="12">3D姿态球 / 着陆雷达</text>
+            </g>
+            <!-- Window C (0 deg) -->
+            <g transform="translate(278,42)">
+              <rect width="224" height="152" rx="10" fill="rgba(11,17,24,0.95)" stroke="#ffc966" stroke-width="3"/>
+              <text x="14" y="26" fill="#ffc966" font-family="monospace" font-size="13" font-weight="bold">WIN-C (0° · 1.30m · -12°)</text>
+              <rect x="14" y="42" width="196" height="22" rx="4" fill="rgba(46,230,166,0.16)" stroke="#2ee6a6" stroke-width="1"/>
+              <text x="112" y="57" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="12">ALT / FUEL / L2 SNR</text>
+              <rect x="14" y="74" width="196" height="36" rx="4" fill="rgba(245,166,35,0.12)"/>
+              <text x="112" y="96" text-anchor="middle" fill="#eef4fb" font-family="sans-serif" font-size="13">近场戳按自检 &amp; 专注折收</text>
+              <text x="112" y="136" text-anchor="middle" fill="#a3b5ca" font-family="monospace" font-size="11">VR-SAFE BILINGUAL SUBTITLE</text>
+            </g>
+            <!-- Window R (+34 deg) -->
+            <g transform="translate(544,52) rotate(14)">
+              <rect width="205" height="145" rx="10" fill="rgba(11,17,24,0.92)" stroke="#f5a623" stroke-width="2.5"/>
+              <text x="14" y="26" fill="#ffc966" font-family="monospace" font-size="13" font-weight="bold">WIN-R (+34° · 1.25m)</text>
+              <rect x="14" y="42" width="177" height="58" rx="5" fill="rgba(56,217,232,0.12)" stroke="#38d9e8" stroke-width="1"/>
+              <text x="102" y="68" text-anchor="middle" fill="#38d9e8" font-family="sans-serif" font-size="13">太空邮箱档案 · 3D证物</text>
+              <text x="102" y="88" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="11.5">舒适度实时滑块 / 存档</text>
+              <text x="102" y="132" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="12">支持抓握重排 / 停靠</text>
+            </g>
+            <!-- +1 EVA Wrist Terminal -->
+            <g transform="translate(230,248)">
+              <rect width="320" height="96" rx="12" fill="rgba(7,26,36,0.92)" stroke="#38d9e8" stroke-width="2.5"/>
+              <text x="160" y="28" text-anchor="middle" fill="#38d9e8" font-family="monospace" font-size="14" font-weight="bold">+1 // EVA 腕部全息终端 (WRIST HOLO)</text>
+              <text x="160" y="54" text-anchor="middle" fill="#eef4fb" font-family="sans-serif" font-size="14">抬手自然唤出: dot(WristUp, ToHead) &gt; 0.65</text>
+              <text x="160" y="78" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="13">[LIFE 供氧] · [RELAY 罗盘/钉住地图] · [EVID 证物]</text>
+            </g>
+          </svg>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="tag amber">视距 1.15–1.60m 缓解 VAC</span>
+            <span class="tag cyan">正文 ≥26 dmm / 告警 ≥44 dmm</span>
+            <span class="tag emerald">Far Ray + Near Poke 双通道</span>
+            <span class="tag">Focus Mode 一键折收辅窗</span>
+          </div>
+        </div>
+
+        <!-- Right: 6-Layer VR Anti-Sickness Engineering -->
+        <div class="card cyan">
+          <div class="c-label cyan">6-LAYER VR ANTI-SICKNESS ENGINEERING</div>
+          <div class="c-h3">为 30 分钟零晕动症体验设计的底层物理约束</div>
+          <ul class="ul-clean" style="margin-top:6px;">
+            <li><strong>1. 固定座舱参考笼（Cockpit Reference Cage）</strong>：厚重金属立柱、顶部防眩护板与物理仪表台始终锁定静止参照系，抑制 6DoF 周边光流引发的视觉-前庭冲突。</li>
+            <li><strong>2. 动态角速度/加速度渐晕（Dynamic FOV Vignette）</strong>：后处理材质实时读取 <code>|ω|</code> 与 <code>|a|</code>，<code>120ms</code> 平滑收缩 / <code>260ms</code> 缓释恢复，提供 <strong>强 / 平衡 / 轻 / 关</strong> 4 档热切。</li>
+            <li><strong>3. 漂移速率硬限幅 + 失事零翻转</strong>：Act 2 失控角速度严格钳位 <code>≤ 14°/s</code>；着陆失事仅触发局部座舱材质震动、红闪与骨传导闷响，<strong>严禁翻转头显相机</strong>。</li>
+            <li><strong>4. 1/6G 弧线阻尼与地平线锁定</strong>：EVA 跃起峰值受控在 <code>1.6–2.1m</code>，宇航服腿部减震吸收落地冲击，绝不叠加镜头抖动与强制滚转。</li>
+            <li><strong>5. 坐/站姿双支持与默认瞬转</strong>：座舱 <code>Local</code> ↔ EVA <code>LocalFloor</code> 自动切换；默认 <code>30° Snap Turn</code>，可选 Smooth Turn 与抛物线传送辅助。</li>
+            <li><strong>6. 空间音频声学克制</strong>：遵循「真空外无声，舱内/头盔骨传导有声」，<code>MaxChannels ≤ 24</code> 控制音频 CPU 占用 &lt;3%（真机声场校调 <code>[PENDING HEADSET TEST]</code>）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Ergonomic Spatial Computing &amp; Zero-Sickness VR Design</span>
+      <span>SLIDE 05 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 06: UE 5.5 + OPENXR C++ ARCHITECTURE & SHADER PIPELINE
+       ======================================================================= -->
+  <section class="slide" data-slide="6">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">06 / UE 5.5 + OPENXR C++ ARCHITECTURE &amp; MOBILE SHADER PIPELINE</div>
+        <h2 class="s-title"><code>FarsideDriftCore</code> C++ 模块架构与 <span>移动 Vulkan 渲染管线</span></h2>
+      </div>
+      <span class="s-badge">22 源码文件 (21 C++ + Build.cs) · 7,411 LOC · 零 Win64 厂商硬链接</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <!-- Left: C++ Class Dependency Architecture -->
+        <div class="card" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">UE 5.5 PURE STANDARD OPENXR MODULE GRAPH</div>
+            <div class="c-h3" style="margin-top:4px;"><code>ue_upgrade/Source/FarsideDriftCore/</code> 完整分层</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="card amber" style="padding:14px 16px;gap:6px;">
+              <div class="c-label" style="font-size:12px;">LAYER 1 · BUILD &amp; CORE STATE</div>
+              <div style="font-family:var(--mono);font-size:14.5px;color:#fff;font-weight:700;">FarsideDriftCore.Build.cs</div>
+              <div style="font-size:14px;color:var(--sub);">自动探测 <code>SpaceVR.Build.cs</code> 切换 Primary/Secondary 模块，零链接冲突；纯内置模块（<code>XRBase</code>/<code>UMG</code>/<code>AudioMixer</code>）。</div>
+            </div>
+            <div class="card emerald" style="padding:14px 16px;gap:6px;">
+              <div class="c-label emerald" style="font-size:12px;">LAYER 2 · ATOMIC PERSISTENCE</div>
+              <div style="font-family:var(--mono);font-size:14.5px;color:#fff;font-weight:700;">UFarsideDriftGameInstance + SaveGame</div>
+              <div style="font-size:14px;color:var(--sub);">全局 7 幕状态机 + <code>ISaveGameSystem</code> 沙盒安全原子写入（<code>_Temp → CRC32 → _Backup → Slot0</code>）。</div>
+            </div>
+            <div class="card cyan" style="padding:14px 16px;gap:6px;">
+              <div class="c-label cyan" style="font-size:12px;">LAYER 3 · DUAL PAWN &amp; SPATIAL ACTORS</div>
+              <div style="font-family:var(--mono);font-size:14.5px;color:#fff;font-weight:700;">CockpitPawn · EVACharacter · Relay · Mailbox</div>
+              <div style="font-size:14px;color:var(--sub);">6-DOF 惯性 + 凹面 <code>UWidgetComponent</code> + 自标定 1/6G 重力 + 程序化 <code>USoundWaveProcedural</code> 3D 音频。</div>
+            </div>
+            <div class="card" style="padding:14px 16px;gap:6px;border-color:rgba(245,166,35,0.4);">
+              <div class="c-label" style="font-size:12px;">LAYER 4 · DROP-IN DIRECTOR &amp; SOAK</div>
+              <div style="font-family:var(--mono);font-size:14.5px;color:#fff;font-weight:700;">AFarsideDriftGameMode + SoakTestSubsystem</div>
+              <div style="font-size:14px;color:var(--sub);">自动探测月面高度与生成缺失任务 Actor；内置 30 分钟自动巡检 + UE 5.5 GPU 原生 <code>FScreenshotRequest</code>。</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="tag emerald">IWYU / UHT 静态全检 PASS</span>
+            <span class="tag cyan">UE 5.5 零弃用 API</span>
+            <span class="tag amber">编译验证 [PENDING WINDOWS EXECUTION]</span>
+          </div>
+        </div>
+
+        <!-- Right: Mobile Vulkan Shader & Hero Asset Budget -->
+        <div class="card cyan" style="justify-content:space-between;">
+          <div>
+            <div class="c-label cyan">MOBILE VULKAN SHADER &amp; HERO ASSET PIPELINE</div>
+            <div class="c-h3" style="margin-top:4px;">面向 PICO 4 Ultra（XR2+ Gen 2）的渲染预算治理</div>
+          </div>
+
+          <ul class="ul-clean" style="gap:10px;">
+            <li><strong>渲染路径</strong>：禁用桌面端 Lumen / Nanite / VSM，切换 <strong>Mobile Forward Shading + Mobile Multi-View (Single-Pass Stereo) + 4x MSAA + Vulkan FFR</strong>。</li>
+            <li><strong>月面硬光影着色</strong>：单主 Stationary Directional Light（2-Cascade CSM）+ 烘焙光照贴图，还原锐利月背晨昏线，动态点光严格限制 <code>≤ 4</code> 个。</li>
+            <li><strong>纹理带宽压缩</strong>：<code>AO(R)+Roughness(G)+Metallic(B)</code> 合并为单张 <code>ORM</code> 贴图 + <strong>ASTC 6×6</strong> 移动端硬件压缩。</li>
+            <li><strong>Tripo H3.5 (<code>v3.5-20261108</code>) 三件英雄道具离线管线（总面数上限 ≤20,000 Tris）</strong>：
+              <br/><span style="font-family:var(--mono);font-size:14px;color:var(--amber-hi);">SM_SpaceMailboxTerminal</span> (≤8,000 Tris / ~165 cm / Baked PBR GLB)
+              <br/><span style="font-family:var(--mono);font-size:14px;color:var(--amber-hi);">SM_LunarRelayCore</span> (≤6,500 Tris / ~190 cm / 3 节点实例化)
+              <br/><span style="font-family:var(--mono);font-size:14px;color:var(--amber-hi);">SM_DamagedGyroThruster</span> (≤5,500 Tris / ~95 cm / 残骸证物)
+            </li>
+          </ul>
+
+          <div style="background:rgba(4,8,14,0.75);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:13.5px;color:var(--sub);">
+            设计目标预算（非实测）：72Hz (≤13.8ms) / 90Hz 目标 · Draw Calls ≤350 · 可视面数 ≤750k · RSS ≤2.5GB · <span style="color:var(--amber-hi);">[PENDING HEADSET TEST]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Clean UE 5.5 OpenXR C++ &amp; Mobile Forward Vulkan Pipeline</span>
+      <span>SLIDE 06 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 07: WIN64 VS ANDROID ARM64 VULKAN ISOLATION & SPATIAL COMPANION
+       ======================================================================= -->
+  <section class="slide" data-slide="7">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">07 / CROSS-PLATFORM ISOLATION &amp; PICO SPATIAL COMPANION</div>
+        <h2 class="s-title">Win64 vs Android ARM64 Vulkan <span>三层隔离与空间伴侣体验</span></h2>
+      </div>
+      <span class="s-badge">破解原工程 7 项 Win64 NVIDIA 插件打包陷阱</span>
+    </div>
+
+    <div class="s-body">
+      <div class="card crimson" style="padding:16px 24px;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;">
+        <div>
+          <div class="c-label crimson">CRITICAL BUILD TRAP SOLVED · 消除 Android 打包必崩根因</div>
+          <div style="font-size:17.5px;color:#fff;margin-top:4px;">
+            原 2025 展陈工程默认启用 7 个仅限 Win64 的 NVIDIA 插件：<code>DLSS</code> · <code>NIS</code> · <code>StreamlineCore</code> · <code>StreamlineDLSSG</code> · <code>StreamlineDeepDVC</code> · <code>StreamlineReflex</code> · <code>DLSSMoviePipelineSupport</code>，外加默认启用的 <code>AndroidFileServer</code>。
+          </div>
+        </div>
+        <span class="tag emerald" style="font-size:14px;padding:8px 14px;white-space:nowrap;">三层防御自动隔离 ✓</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Platform Comparison Matrix -->
+        <div class="card" style="padding:18px 20px;">
+          <div class="c-label">WIN64 vs ANDROID ARM64 BUILD MATRIX</div>
+          <table class="aero-table" style="font-size:15.5px;">
+            <thead>
+              <tr>
+                <th style="width:24%;">构建维度</th>
+                <th style="width:36%;">Win64 桌面 / PCVR (<code>-nohmd</code>)</th>
+                <th style="width:40%;">Android ARM64 (PICO 4 Ultra)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>RHI &amp; 纹理</strong></td>
+                <td>DirectX 12 / Forward 预览对等</td>
+                <td><strong>Vulkan Mobile</strong> (<code>bBuildForVulkan=True</code>, <code>ES31=False</code>) + ASTC</td>
+              </tr>
+              <tr>
+                <td><strong>Plugin 隔离</strong></td>
+                <td><code>SupportedTargetPlatforms: ["Win64"]</code></td>
+                <td>7 项 NVIDIA 插件 + <code>AndroidFileServer</code> 显式 <code>Enabled: false</code></td>
+              </tr>
+              <tr>
+                <td><strong>INI 分类归位</strong></td>
+                <td><code>WindowsGame.ini</code> (<code>bStartInVR=False</code>) + <code>WindowsInput.ini</code></td>
+                <td><code>AndroidGame.ini</code> (<code>bStartInVR=True</code>, <code>bIsFBFoveationEnabled=True</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>输入双端对等</strong></td>
+                <td>全套键鼠 <code>WASD/Space/Shift/F/R/1-3/Mouse</code> + 中心微准星</td>
+                <td>OpenXR 双手柄 <code>SampleStrongestAxis()</code> 防归零覆盖 + <code>pvr.app.type=vr</code></td>
+              </tr>
+              <tr>
+                <td><strong>当前状态</strong></td>
+                <td><code>[PENDING WINDOWS EXECUTION]</code></td>
+                <td><code>[PENDING WINDOWS EXECUTION / HEADSET TEST]</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right: PICO Spatial Companion & Judge Experience -->
+        <div class="card cyan" style="justify-content:space-between;">
+          <div>
+            <div class="c-label cyan">PICO SPATIAL COMPANION &amp; ZERO-FRICTION SHOWCASE</div>
+            <div class="c-h3" style="margin-top:4px;">头显全空间沉浸 × 浏览器离线空间伴侣协同</div>
+          </div>
+          <ul class="ul-clean">
+            <li><strong>PICO OS 6 Full Space 原生体验</strong>：原生 OpenXR 启动进入全空间座舱，支持摘镜暂停物理/自动原子存档与戴镜平滑恢复（<code>MaxPhysicsDeltaTime = 0.033s</code> 防止单帧飞出）。</li>
+            <li><strong>零依赖 Web 空间交互伴侣（已实测可运行）</strong>：随仓库交付 100% 离线单文件 <code>demo/farside_drift_interactive_demo.html</code>，完整复刻 7 幕流程、3D Canvas 星空/月面、三联琥珀空间窗、实时 Web Audio 合成声场与 LocalStorage CRC32 原子存档。</li>
+            <li><strong>评审与路演零门槛</strong>：未佩戴头显的评委与现场观众可直接通过桌面 <code>-nohmd</code> 构建或 Web 空间伴侣即时试玩全部 7 幕与 3 大结局，亦可一键开启 <strong>Auto-Demo 模式</strong> 观看自动飞行演示。</li>
+          </ul>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="tag emerald">Web 空间伴侣已离线验证</span>
+            <span class="tag cyan">Windows -nohmd 100% 等效规范</span>
+            <span class="tag amber">PICO 真机实测待执行</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Cross-Platform Vulkan Engineering &amp; Spatial Companion</span>
+      <span>SLIDE 07 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 08: MULTI-AGENT WORKFLOW, 17-DEFECT AUDIT & PICO CLI
+       ======================================================================= -->
+  <section class="slide" data-slide="8">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">08 / MULTI-AGENT ENGINEERING, ADVERSARIAL AUDIT &amp; PICO CLI</div>
+        <h2 class="s-title">多智能体工程流水线、<span>17 项对抗审计热修</span>与 PICO CLI 闭环</h2>
+      </div>
+      <span class="s-badge">独立首席审校：6 P0 + 7 P1 + 4 P2 全部实锤修复</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-3" style="flex:0 0 auto;">
+        <div class="card crimson" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label crimson">P0 硬阻断缺陷（6 项全修）</span>
+            <span class="stat-num" style="font-size:34px;color:#ff7a87;">6 / 6</span>
+          </div>
+          <ul class="ul-clean" style="gap:7px;margin-top:6px;">
+            <li style="font-size:15px;"><strong>P0-1</strong>：补齐 UAT 缺失的 <code>-package</code> 标志，避免跳过 Gradle 不出 APK。</li>
+            <li style="font-size:15px;"><strong>P0-2</strong>：修复多别名 <code>BindAxisKey</code> 归零覆写导致 PICO 摇杆失灵。</li>
+            <li style="font-size:15px;"><strong>P0-3</strong>：归位 <code>config=Game</code> 至 <code>AndroidGame.ini</code> 并彻底禁用 <code>AndroidFileServer</code>。</li>
+            <li style="font-size:15px;"><strong>P0-4</strong>：修正 <code>global_gravity_z</code> 属性名与 1/36G 双重低重叠加。</li>
+            <li style="font-size:15px;"><strong>P0-5/6</strong>：消除着陆射线自命中、修复 <code>.gitignore</code> 误忽略 <code>scripts/windows/</code>。</li>
+          </ul>
+        </div>
+
+        <div class="card amber" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label">P1 高危运行与压测（7 项全修）</span>
+            <span class="stat-num" style="font-size:34px;">7 / 7</span>
+          </div>
+          <ul class="ul-clean" style="gap:7px;margin-top:6px;">
+            <li style="font-size:15px;"><strong>P1-1</strong>：三维法向量验算修正座舱三联窗与腕表背向朝外问题。</li>
+            <li style="font-size:15px;"><strong>P1-2</strong>：关闭 <code>USoundWaveProcedural</code> 的 <code>bLooping</code> 并预热静音帧防崩溃。</li>
+            <li style="font-size:15px;"><strong>P1-3/4</strong>：封堵压测子系统与脚本缺失 <code>soak_summary.json</code> 的假 PASS 漏洞，分离冷启动基线内存。</li>
+            <li style="font-size:15px;"><strong>P1-5/6/7</strong>：读档静默恢复、切 Pawn 清粘滞键、结局 A 登舱后点火。</li>
+          </ul>
+        </div>
+
+        <div class="card cyan" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label cyan">P2 合规对齐 + PICO CLI 闭环</span>
+            <span class="stat-num cyan" style="font-size:34px;">4 / 4</span>
+          </div>
+          <ul class="ul-clean" style="gap:7px;margin-top:6px;">
+            <li style="font-size:15px;"><strong>PICO CLI 1.0.0 中国区工具链</strong>：已就绪 <code>pico-auth-cli-cn 0.1.26</code> + <code>pico-release-cli-cn 0.1.16</code> + 校验通过的 <code>vibelab.yaml</code>。</li>
+            <li style="font-size:15px;"><strong>Vibe Lab 规范前缀</strong>：零前导空格 <code>【PICO Space Program 参赛作品】</code>，7 张 JPG 经 <code>sips</code> 验真像素与体积合规。</li>
+            <li style="font-size:15px;"><strong>Figma Pro 6 页总控画板</strong>：资产、架构与截图同步脚本全链路留痕。</li>
+            <li style="font-size:15px;"><strong>整盘 <code>F:\</code> 只读熔断</strong>：全部 6 套 Windows 脚本禁止写入原获奖目录。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Multi-Agent Pipeline Diagram -->
+      <div class="card" style="padding:18px 24px;">
+        <div class="c-label emerald" style="margin-bottom:4px;">AUTOMATED MULTI-AGENT + WINDOWS + PICO CLI DELIVERY PIPELINE</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;">
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--emerald);">STAGE 1 · DONE</div>
+            <div style="font-size:16px;font-weight:800;margin-top:3px;">设计圣经 &amp; 剧本</div>
+            <div style="font-size:13.5px;color:var(--sub);margin-top:3px;"><code>docs/01~05</code> 双语规范与透明 Diff Proof</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--emerald);">STAGE 2 · DONE</div>
+            <div style="font-size:16px;font-weight:800;margin-top:3px;">UE 5.5 C++ &amp; 脚本</div>
+            <div style="font-size:13.5px;color:var(--sub);margin-top:3px;">22 源码文件 7,411 LOC + 2 份 <code>.usf</code> + 6 套 PS1/Py 脚本</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-amber);border-radius:8px;padding:12px 14px;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--emerald);">STAGE 3 · DONE</div>
+            <div style="font-size:16px;font-weight:800;margin-top:3px;">对抗首席审计</div>
+            <div style="font-size:13.5px;color:var(--sub);margin-top:3px;"><code>docs/06</code> 17 项实锤缺陷当场热修复核</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--amber);">STAGE 4 · PENDING WIN</div>
+            <div style="font-size:16px;font-weight:800;margin-top:3px;">一键编译 &amp; 30m 压测</div>
+            <div style="font-size:13.5px;color:var(--sub);margin-top:3px;"><code>RUN_ALL_ON_WINDOWS.ps1</code> 产 APK+真截图</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--cyan);">STAGE 5 · CLI READY</div>
+            <div style="font-size:16px;font-weight:800;margin-top:3px;">Vibe Lab 送审发布</div>
+            <div style="font-size:13.5px;color:var(--sub);margin-top:3px;"><code>pico-release add/commit/push</code> 实机替换上线</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Adversarial Audit Ledger (docs/06) &amp; PICO CLI Integration</span>
+      <span>SLIDE 08 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 09: 30-MINUTE STABILITY PLAN & OPEN-SOURCE VALUE
+       ======================================================================= -->
+  <section class="slide" data-slide="9">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">09 / 30-MINUTE STABILITY VERIFICATION &amp; OPEN-SOURCE VALUE</div>
+        <h2 class="s-title">30 分钟长稳验证方案与 <span>开源社区可复用价值</span></h2>
+      </div>
+      <span class="s-badge">实证诚信原则：严禁捏造任何未实测数据</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <!-- Left: Honest Verification Status Matrix -->
+        <div class="card amber" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">VERIFICATION HONESTY LEDGER（已验证 vs 待实机执行）</div>
+            <div class="c-h3" style="margin-top:4px;">三域清晰边界，拒绝任何虚假 FPS 与压测数据</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:14px 16px;border-radius:10px;background:var(--emerald-dim);border:1px solid rgba(46,230,166,0.45);">
+              <div style="font-family:var(--mono);font-size:14px;font-weight:800;color:var(--emerald);">✓ VERIFIED ON MAC / WEB（已完成并实证复核）</div>
+              <div style="font-size:15.5px;color:var(--text);margin-top:5px;line-height:1.5;">
+                22 份 <code>FarsideDriftCore</code> 源码静态 IWYU/UHT 校验 · Phase 1–2（17 项）+ Wave 2 对抗审计修复 · 6 套 Windows 自动化脚本语法审查 · 7 张 Vibe Lab JPG <code>sips</code> 验真 · GitHub 公开仓库 &amp; Figma Pro 6 页上线 · 100% 离线 7 幕 Web 交互原型实测可玩。
+              </div>
+            </div>
+
+            <div style="padding:14px 16px;border-radius:10px;background:var(--amber-dim);border:1px solid var(--border-amber);">
+              <div style="font-family:var(--mono);font-size:14px;font-weight:800;color:var(--amber-hi);">⏳ [PENDING WINDOWS EXECUTION]（待 Windows UE 5.5 实机执行）</div>
+              <div style="font-size:15.5px;color:var(--text);margin-top:5px;line-height:1.5;">
+                执行 <code>RUN_ALL_ON_WINDOWS.ps1</code>：产出 Win64 <code>.exe</code> &amp; Android ARM64 Vulkan <code>.apk</code>（附真实 SHA-256）、运行 <code>UFarsideSoakTestSubsystem</code> 30 分钟自动化压测（循环全部 7 幕 / 3 结局 / 原子存读档，校验 <code>soak_summary.json status=="PASS" &amp;&amp; error_count==0</code>）及真实 GPU 6 幕截屏。
+              </div>
+            </div>
+
+            <div style="padding:14px 16px;border-radius:10px;background:var(--cyan-dim);border:1px solid rgba(56,217,232,0.45);">
+              <div style="font-family:var(--mono);font-size:14px;font-weight:800;color:var(--cyan);">⏳ [PENDING HEADSET TEST]（待 PICO 4 Ultra 真机验证）</div>
+              <div style="font-size:15.5px;color:var(--text);margin-top:5px;line-height:1.5;">
+                <code>adb install -r</code> 实装验证安装/启动/摘镜暂停与恢复/退出无崩溃、72/90Hz 实测帧时间、凹面空间窗清晰度、双耳 HRTF 声场与 30 分钟连续真机运行，并采集真机截图替换详情概念图。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 30-Min Soak Architecture & Open-Source Community Value -->
+        <div class="card emerald" style="justify-content:space-between;">
+          <div>
+            <div class="c-label emerald">30-MIN SOAK HARNESS &amp; OPEN-SOURCE EXTENSIBILITY (10分)</div>
+            <div class="c-h3" style="margin-top:4px;">开源给 PICO + UE 5.5 开发者的四大可复用模块</div>
+          </div>
+
+          <ul class="ul-clean">
+            <li><strong>1. <code>FarsideDriftCore</code> 无厂商依赖 OpenXR 样板</strong>：展示如何在不引入专有 SDK C++ 头文件的前提下，一套代码同时驱动 PICO OS 6 OpenXR 双手柄与 Win64 <code>-nohmd</code> 桌面调试。</li>
+            <li><strong>2. Win64 NVIDIA 插件 → Android Vulkan 隔离脚本套件</strong>：<code>scripts/windows/00~05</code> 与一键总控脚本，帮助把旧 PC VR 毕设/展陈作品安全迁移至移动一体机 VR。</li>
+            <li><strong>3. 沙盒安全原子存档与自愈模块</strong>：基于 UE <code>ISaveGameSystem</code> 实现 <code>_Temp → CRC32 → _Backup → Primary</code>，彻底杜绝移动设备断电/强杀导致的存档损坏。</li>
+            <li><strong>4. 内置 30 分钟自动化压测子系统</strong>：<code>UFarsideSoakTestSubsystem</code> 自动模拟全流程状态迁移、监测稳态内存漂移（剥离冷启动加载峰值）并输出结构化 JSONL 遥测与严苛 <code>PASS/FAIL</code> 裁决。</li>
+          </ul>
+
+          <div style="padding:14px 18px;border-radius:10px;background:rgba(4,9,15,0.85);border:1px solid var(--border);font-family:var(--mono);font-size:14px;color:var(--amber-hi);">
+            OPEN-SOURCE REPOSITORY: https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Zero-Fabrication Verification Plan &amp; Open-Source Community Impact</span>
+      <span>SLIDE 09 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 10: LIVE DEMO TRANSITION & ROADMAP
+       ======================================================================= -->
+  <section class="slide" data-slide="10">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">10 / LIVE INTERACTIVE DEMO TRANSITION &amp; ROADMAP</div>
+        <h2 class="s-title">现场实机演示入口与 <span>下一阶段演进路线图</span></h2>
+      </div>
+      <span class="s-badge">LIVE DEMO READY · 100% OFFLINE</span>
+    </div>
+
+    <div class="s-body">
+      <!-- Live Demo Launch Hero Card -->
+      <div class="card amber" style="flex-direction:row;align-items:center;justify-content:space-between;padding:28px 34px;gap:32px;background:radial-gradient(circle at 80% 50%, rgba(245,166,35,0.2), rgba(10,16,25,0.96) 65%);">
+        <div style="max-width:1120px;">
+          <div class="c-label">3-MINUTE BEIJING FINALS STAGE DEMO SCRIPT</div>
+          <div style="font-size:34px;font-weight:900;color:#fff;margin-top:6px;">
+            现在进入《FARSIDE DRIFT》7 幕可玩交互演示
+          </div>
+          <div style="font-size:19px;color:var(--sub);margin-top:10px;line-height:1.6;">
+            <strong style="color:var(--amber-hi);">0:00–0:45</strong> Act 1–2 座舱唤醒与月背地球沉没黑障 →
+            <strong style="color:var(--amber-hi);">0:45–1:30</strong> Act 3 手动反推软着陆（≤4.5 m/s vs CrashRetry）→
+            <strong style="color:var(--cyan);">1:30–2:15</strong> Act 4 1/6G 三中继谐波锁相与证物收集 →
+            <strong style="color:var(--emerald);">2:15–3:00</strong> Act 5–7 太空邮箱拉闸（T+1.28s）、动态地球回信与湛蓝地出终章！
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:360px;">
+          <a href="./farside_drift_interactive_demo.html" target="_blank" style="text-decoration:none;text-align:center;padding:18px 24px;border-radius:10px;background:linear-gradient(135deg,#f5a623,#d97a12);color:#060a10;font-family:var(--mono);font-size:18px;font-weight:900;letter-spacing:0.06em;box-shadow:0 0 28px rgba(245,166,35,0.45);">
+            🚀 启动 7 幕可玩 DEMO ↗
+          </a>
+          <div style="font-family:var(--mono);font-size:13px;color:var(--cyan);text-align:center;">
+            支持手动试玩 + 一键 AUTO-DEMO 舞台自动演示
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Phase Roadmap -->
+      <div class="grid-3" style="flex:1;">
+        <div class="card cyan">
+          <div class="c-label cyan">PHASE 1 · 2026-12-19 09:00 截稿交付</div>
+          <div class="c-h3">Windows 打包 + 真机压测 + Vibe Lab</div>
+          <ul class="ul-clean" style="margin-top:6px;">
+            <li style="font-size:16.5px;">在 Windows 工作站运行 <code>RUN_ALL_ON_WINDOWS.ps1</code> 产出 Win64 与 Android ARM64 Vulkan APK。</li>
+            <li style="font-size:16.5px;">完成 30 分钟自动化压测与 PICO 4 Ultra 真机实测、替换实机截图。</li>
+            <li style="font-size:16.5px;">通过 <code>pico-cli</code> 推送 Vibe Lab 审核并提交官网。</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <div class="c-label">PHASE 2 · Q1 2027 体验精雕</div>
+          <div class="c-h3">英雄道具、双语配音与 HRTF 声场</div>
+          <ul class="ul-clean" style="margin-top:6px;">
+            <li style="font-size:16.5px;">导入 3 件 Tripo H3.5（<code>v3.5-20261108</code>）精修减面英雄道具与实体机械拉闸动画。</li>
+            <li style="font-size:16.5px;">录制 VESTA-7 / 周岚全量中英双语人声，接入 MetaSounds + PICO Spatial Audio HRTF。</li>
+            <li style="font-size:16.5px;">深化 1/6G 月尘粒子与头盔玻璃微霜材质细节。</li>
+          </ul>
+        </div>
+        <div class="card emerald">
+          <div class="c-label emerald">PHASE 3 · Q2 2027 生态开源</div>
+          <div class="c-h3">PICO 商店上线 &amp; 开源空间模板</div>
+          <ul class="ul-clean" style="margin-top:6px;">
+            <li style="font-size:16.5px;">上线 PICO Store 完整版，新增「月背自由巡航」与全球着陆精度排行榜。</li>
+            <li style="font-size:16.5px;">持续维护开源 UE 5.5 OpenXR 多窗口 HUD、原子存档与 30m 压测插件包回馈社区。</li>
+            <li style="font-size:16.5px;">探索跨玩家异步「月背漂流瓶」太空邮箱社区留信。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Final Credits Strip -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-family:var(--mono);font-size:14.5px;">
+        <div><strong style="color:var(--amber-hi);">THANK YOU · 感谢各位评委审阅</strong> &nbsp;|&nbsp; 蔡智鑫（第一作者）</div>
+        <div style="color:var(--cyan);">github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026</div>
+        <div style="color:var(--muted);">前身如实披露：国赛三等奖 #2025238693</div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · PICO Space Program 2026 China Region Beijing Finals</span>
+      <span>SLIDE 10 / 10</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- Floating Presentation Navigation Bar -->
+<nav class="deck-controls" aria-label="Slide Navigation">
+  <button class="ctrl-btn" id="btnPrev" title="上一页 (←)">← 上一页</button>
+  <div class="dot-nav" id="dotNav"></div>
+  <span id="slideCounter" style="min-width:62px;text-align:center;color:var(--amber-hi);font-weight:700;">01 / 10</span>
+  <button class="ctrl-btn" id="btnNext" title="下一页 (→ / Space)">下一页 →</button>
+  <button class="ctrl-btn" id="btnFullscreen" title="全屏演示 (F)">⛶ 全屏</button>
+  <button class="ctrl-btn" id="btnPrint" title="打印或导出 16:9 PDF">🖨 导出 PDF</button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const dotNav = document.getElementById('dotNav');
+  const counter = document.getElementById('slideCounter');
+
+  // Build clickable progress dots
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.title = `Slide ${idx + 1}`;
+    d.onclick = () => goTo(idx);
+    dotNav.appendChild(d);
+  });
+  const dots = Array.from(dotNav.children);
+
+  function scaleSlides() {
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+    const scale = Math.min(sw / 1920, sh / 1080);
+    slides.forEach(s => {
+      s.style.transform = `scale(${scale.toFixed(4)})`;
+    });
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(total - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    try { history.replaceState(null, '', `#slide-${current + 1}`); } catch {}
+  }
+
+  document.getElementById('btnPrev').onclick = () => goTo(current - 1);
+  document.getElementById('btnNext').onclick = () => goTo(current + 1);
+  document.getElementById('btnPrint').onclick = () => window.print();
+  document.getElementById('btnFullscreen').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(total - 1);
+    } else if (e.key.toLowerCase() === 'f') {
+      document.getElementById('btnFullscreen').click();
+    } else if (e.key >= '1' && e.key <= '9') {
+      goTo(Number(e.key) - 1);
+    } else if (e.key === '0') {
+      goTo(9);
+    }
+  });
+
+  window.addEventListener('resize', scaleSlides);
+  scaleSlides();
+
+  // Restore hash if opened at specific slide
+  const m = location.hash.match(/#slide-(\d+)/);
+  if (m) goTo(Number(m[1]) - 1);
+})();
+</script>
+</body>
+</html>

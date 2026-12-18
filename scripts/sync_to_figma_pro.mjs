@@ -38,6 +38,24 @@ try {
   }
 } catch {}
 
+// Helper: dynamically discover asset directories (Nano Banana 3 batches & Wave 2 captures)
+async function discoverDirItems(dirPath, prefix, suffixLabel) {
+  const out = [];
+  try {
+    const files = (await fs.readdir(dirPath)).filter((f) => /\.(png|jpe?g)$/i.test(f)).sort();
+    for (const f of files) {
+      const base = f.replace(/\.[^.]+$/, "");
+      const id = `${prefix}_${base}`;
+      out.push({ id, name: `${id}｜${suffixLabel}`, file: `${dirPath}/${f}` });
+    }
+  } catch {}
+  return out;
+}
+
+const nano3Items = await discoverDirItems(`${ROOT}/assets_nano3`, "nb3", "NanoBanana3概念与三视图");
+const nasaSpaceXItems = await discoverDirItems(`${ROOT}/assets_nano3_nasa_spacex`, "nsx", "NASA_SpaceX官方基准");
+const wave2CaptureItems = await discoverDirItems(`${ROOT}/figma_boards/wave2_captures`, "w2c", "Wave2路演Demo与验收实拍");
+
 const PAGES = [
   {
     key: "p01_visuals",
@@ -99,6 +117,24 @@ const PAGES = [
       { id: "b08_status_v2", name: "b08_status_v2｜审校17项全修与GitHub上线实时看板", file: `${ROOT}/figma_boards/png/board_08_runtime_evidence_and_submission_board_v2.png` },
       ...winShotItems,
     ],
+  },
+  {
+    key: "p07_nano3_props_acts",
+    title: "07｜Nano Banana 3 核心道具三视图与 7 幕结局概念集",
+    cols: 5, cw: 1520, rh: 960,
+    items: nano3Items,
+  },
+  {
+    key: "p08_nasa_spacex",
+    title: "08｜NASA Artemis & SpaceX 官方影像视觉基准资产集",
+    cols: 5, cw: 1520, rh: 960,
+    items: nasaSpaceXItems,
+  },
+  {
+    key: "p09_wave2_pitch_demo",
+    title: "09｜Wave 2 路演 10 页 PPT、3D Demo 与静态验收证据",
+    cols: 5, cw: 2800, rh: 1700,
+    items: wave2CaptureItems,
   },
 ];
 

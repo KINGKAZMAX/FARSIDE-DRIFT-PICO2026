@@ -25,7 +25,7 @@ app:
   work_name: "FARSIDE DRIFT"
   localized_subtitle_zh: "月背漂流"
   package_name: "com.farsidedrift.pico2026"
-  version_name: "2.0.0"
+  version_name: "V2.0.0"
   version_code: 1
   engine: "Unreal Engine 5.5"
   xr_sdk: "OpenXR + PICO OpenXR Plugin"
@@ -72,7 +72,7 @@ metadata:
     - EVA：WASD 移动，Space 1/6G 跳跃与喷气，Q 左瞬转，E 扫描证物，F/左键交互，1/2/3 选择邮箱证据包，F5/F9 原子存读档，R 重试，V/T 渐晕与转向切换。
 
 repository:
-  github_url: "<TBD_PUBLIC_GITHUB_REPO_URL>"
+  github_url: "https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026"
   branch: "main"
   commit_id: "<TBD_FINAL_40CHAR_COMMIT_ID>"
   iteration_proof_doc: "docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md"
@@ -175,7 +175,7 @@ official_web_confirmation_form:
   # Keep personal phone number ONLY in gitignored vibelab.local.yaml
   submitter_phone: "<FILL_ONLY_IN_LOCAL_GITIGNORED_FILE>"
   work_name: "FARSIDE DRIFT"
-  github_url: "<TBD_PUBLIC_GITHUB_REPO_URL>"
+  github_url: "https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026"
   vibelab_uploaded_and_confirmed: false  # Switch to true ("是") ONLY after Vibe Lab publish succeeds
   vibelab_app_id: "<TBD_AFTER_PICO_CLI_PUBLISH>"
   vibelab_submission_receipt: "<TBD_AFTER_PICO_CLI_PUBLISH>"

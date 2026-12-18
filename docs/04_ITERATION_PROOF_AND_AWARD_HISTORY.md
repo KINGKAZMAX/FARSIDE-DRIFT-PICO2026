@@ -110,7 +110,7 @@
 
 | 溯源字段 / Provenance Field | 当前记录 / Current Value | 状态 / Status |
 | :--- | :--- | :--- |
-| GitHub 公开仓库地址 | `<TBD_PUBLIC_GITHUB_REPO_URL>` | `[PENDING GIT PUSH]` |
+| GitHub 公开仓库地址 | `https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026` | `VERIFIED (PUBLIC)` |
 | 默认分支名 | `main` | `CONFIGURED` |
 | 最终参赛提交 Commit ID（40 位 SHA-1） | `<TBD_FINAL_SUBMISSION_COMMIT_ID>` | `[PENDING GIT PUSH]` |
 | 代码增量统计（`git diff --stat` / 新增 C++ 与脚本行数） | `<TBD_AFTER_FINAL_COMMIT>` | `[PENDING WINDOWS EXECUTION]` |

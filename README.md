@@ -28,6 +28,24 @@ Piloting a lone lunar mission craft, players experience orbital inertia drift, l
 
 ---
 
+## 1.5 视觉基准与核心资产设定（严格对标 NASA Artemis/LRO & SpaceX 官方影像）
+
+> **诚实披露**：下方展示图为基于 **NASA Artemis/LRO（月球勘测轨道器）与 SpaceX（Starship HLS / Crew Dragon / Polaris Dawn）官方工程影像光学规范** 制作的 Look-Dev 概念基准板与 3D 道具三视图（详见 [docs/13_NASA_SPACEX_VISUAL_REFERENCE_BIBLE.md](docs/13_NASA_SPACEX_VISUAL_REFERENCE_BIBLE.md)），**并非**实机 UE 5.5 运行截屏；真实 Windows UE 5.5 实机截图与 30 分钟压测数据将在 Windows 打包机执行后归档于第 9 节与 `windows_evidence/`。
+
+| NASA LRO 月背南极-艾特肯盆地光学基准 | SpaceX Starship HLS 风格反推着陆基准 | SpaceX Crew Dragon 极简三屏座舱 HUD |
+| :---: | :---: | :---: |
+| ![NASA LRO Farside](docs/media/01_nasa_lro_farside_basin.jpg) | ![SpaceX HLS Touchdown](docs/media/02_spacex_hls_touchdown.jpg) | ![SpaceX Dragon Cockpit](docs/media/03_spacex_dragon_cockpit_hud.jpg) |
+
+| Artemis / HLS 月背着陆区与远景信标 | NASA JPL / Starlink 月面中继信标 | PICO OpenXR 110° FOV 空间遥测 HUD |
+| :---: | :---: | :---: |
+| ![Artemis HLS Panorama](docs/media/04_artemis_hls_crater_panorama.jpg) | ![JPL Starlink Relay](docs/media/05_jpl_starlink_relay_beacon.jpg) | ![PICO Spatial HUD](docs/media/06_pico_openxr_spatial_hud.jpg) |
+
+| 「太空邮箱」3D 建模三视图 | 400m 月背盆地等轴测关卡总图 | UE 5.5 PBR 材质与全息 Shader 标定板 |
+| :---: | :---: | :---: |
+| ![Space Mailbox Turnaround](docs/media/07_prop_space_mailbox_turnaround.jpg) | ![400m Crater Layout](docs/media/08_crater_400m_level_layout.jpg) | ![UE5.5 Shader Sheet](docs/media/09_ue55_shader_pbr_sheet.jpg) |
+
+---
+
 ## 2. 核心玩法闭环与七幕叙事架构 / Core 7-Act Gameplay Loop
 
 **FARSIDE DRIFT** 构建了完整可游玩、可失败重试、可原子存档读档、可多周目分支探索的七幕沉浸闭环：

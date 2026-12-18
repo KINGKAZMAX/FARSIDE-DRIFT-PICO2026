@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><title>board_07</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 2560px; height: 1440px; overflow: hidden;
+  background: #060a12; color: #e6edf7;
+  font-family: "PingFang SC", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  position: relative; width: 2560px; height: 1440px; padding: 54px 72px 48px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(232,155,60,0.14), transparent 36%),
+    radial-gradient(circle at 12% 88%, rgba(78,201,212,0.10), transparent 40%),
+    linear-gradient(180deg, #070c16 0%, #05080f 100%);
+}
+.grid-bg {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(148,163,184,0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,0.16) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.header {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end;
+  border-bottom: 2px solid rgba(232,155,60,0.45); padding-bottom: 20px; margin-bottom: 28px;
+}
+.eyebrow {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-size: 18px; letter-spacing: 3.5px; color: #e89b3c; text-transform: uppercase; margin-bottom: 8px;
+}
+.title { font-size: 46px; font-weight: 700; letter-spacing: 0.5px; color: #f8fafc; }
+.subtitle { font-size: 20px; color: #94a3b8; margin-top: 6px; }
+.badge-row { display: flex; gap: 14px; align-items: center; }
+.badge {
+  font-family: "SF Mono", Menlo, monospace; font-size: 15px; padding: 9px 15px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid rgba(232,155,60,0.55); background: rgba(232,155,60,0.10); color: #fbbf24;
+}
+.badge.cyan { border-color: rgba(78,201,212,0.55); background: rgba(78,201,212,0.10); color: #67e8f9; }
+.badge.green { border-color: rgba(52,211,153,0.55); background: rgba(52,211,153,0.10); color: #6ee7b7; }
+.badge.red { border-color: rgba(248,113,113,0.55); background: rgba(248,113,113,0.10); color: #fca5a5; }
+.body { position: relative; z-index: 2; height: 1120px; }
+.panel {
+  background: rgba(13, 21, 35, 0.86); border: 1px solid rgba(148,163,184,0.24);
+  border-radius: 14px; padding: 24px 28px; box-shadow: 0 18px 42px rgba(0,0,0,0.45);
+}
+.panel-title {
+  font-size: 22px; font-weight: 700; color: #f1f5f9; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid rgba(148,163,184,0.18); padding-bottom: 10px;
+}
+.tag {
+  font-family: "SF Mono", Menlo, monospace; font-size: 13px; padding: 4px 10px; border-radius: 4px;
+  background: rgba(232,155,60,0.16); color: #fbbf24; border: 1px solid rgba(232,155,60,0.4);
+}
+.tag.cyan { background: rgba(78,201,212,0.14); color: #67e8f9; border-color: rgba(78,201,212,0.4); }
+.tag.green { background: rgba(52,211,153,0.14); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+.tag.red { background: rgba(248,113,113,0.14); color: #fca5a5; border-color: rgba(248,113,113,0.4); }
+.mono { font-family: "SF Mono", "JetBrains Mono", Menlo, monospace; }
+.footer {
+  position: absolute; bottom: 26px; left: 72px; right: 72px; z-index: 2;
+  display: flex; justify-content: space-between; font-family: "SF Mono", Menlo, monospace;
+  font-size: 15px; color: #64748b; border-top: 1px solid rgba(148,163,184,0.18); padding-top: 12px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 17px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(148,163,184,0.15); vertical-align: top; }
+th { color: #fbbf24; font-family: "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 1px; background: rgba(232,155,60,0.08); }
+</style></head>
+<body><div class="canvas"><div class="grid-bg"></div>
+<div class="header">
+  <div>
+    <div class="eyebrow">SHEET 07 // WINDOWS AUTOMATION & 30-MIN SOAK HARNESS CODE</div>
+    <div class="title">Windows 自动化构建、UE 5.5 关卡装配与 30 分钟压测代码架构图</div>
+    <div class="subtitle">全部脚本位于 scripts/windows/（共 3,436 行）· 严格保护 F:\ 毕业设计原工程零改动</div>
+  </div>
+  <div class="badge-row"><span class="badge">5 SCRIPTS · 3,436 LOC</span><span class="badge cyan">HEADLESS UE5.5 PYTHON</span><span class="badge green">ZERO F:\ MUTATION</span></div>
+</div>
+<div class="body">
+    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:20px; height: 670px; margin-bottom:24px;">
+      <div class="panel" style="border-top: 4px solid #67e8f9;">
+        <div class="panel-title"><span class="mono">00_inspect</span><span class="tag cyan">793L</span></div>
+        <h3 style="font-size:20px; color:#f8fafc; margin-bottom:12px;">工作站环境全量体检</h3>
+        <p class="mono" style="font-size:13px; color:#fbbf24; margin-bottom:14px;">00_inspect_rig_env.ps1</p>
+        <ul style="font-size:15px; color:#cbd5e1; line-height:1.7; list-style:none;">
+          <li>• 核验 CPU/RAM/RTX GPU/各盘余量</li>
+          <li>• 检测 UE 5.5 + VS MSVC 工具链</li>
+          <li>• 检测 Android SDK/NDK/JDK17/ADB</li>
+          <li>• 只读校验 F:\ 原工程完整性</li>
+          <li>• 扫描 G:\PICO_Moon_2026 既有进度</li>
+          <li>• 检测 PICO 插件 / tripo / pico-cli</li>
+          <li>• 输出 audit/rig_env_report.json</li>
+        </ul>
+      </div>
+      <div class="panel" style="border-top: 4px solid #fbbf24;">
+        <div class="panel-title"><span class="mono">01_sync</span><span class="tag">709L</span></div>
+        <h3 style="font-size:20px; color:#f8fafc; margin-bottom:12px;">副本同步与插件隔离</h3>
+        <p class="mono" style="font-size:13px; color:#fbbf24; margin-bottom:14px;">01_sync_and_configure_project.ps1</p>
+        <ul style="font-size:15px; color:#cbd5e1; line-height:1.7; list-style:none;">
+          <li>• Robocopy 创建 G:\ 独立比赛副本</li>
+          <li>• 注入 FarsideDriftCore C++ 源码</li>
+          <li>• 自动补全 Target.cs / Editor.Target.cs</li>
+          <li>• 修订 .uproject 注册模块与 OpenXR</li>
+          <li>• 隔离 Win64 专用 DLSS/Streamline</li>
+          <li>• 备份并合并双端 OpenXR .ini 配置</li>
+          <li>• 严禁任何写操作触碰 F:\ 原件</li>
+        </ul>
+      </div>
+      <div class="panel" style="border-top: 4px solid #34d399;">
+        <div class="panel-title"><span class="mono">02_editor</span><span class="tag green">654L</span></div>
+        <h3 style="font-size:20px; color:#f8fafc; margin-bottom:12px;">无头关卡自动装配</h3>
+        <p class="mono" style="font-size:13px; color:#6ee7b7; margin-bottom:14px;">02_editor_setup_farside_level.py</p>
+        <ul style="font-size:15px; color:#cbd5e1; line-height:1.7; list-style:none;">
+          <li>• UnrealEditor-Cmd 静默加载执行</li>
+          <li>• 从 SpaceVR.umap 另存 FarsideDrift_Main</li>
+          <li>• 放置 AFarsideCockpitPawn 轨道起点</li>
+          <li>• 放置 3 座信标 Alpha/Beta/Gamma</li>
+          <li>• 放置前哨站太空邮箱终端 Actor</li>
+          <li>• 绑定 WorldSettings GameMode 覆盖</li>
+          <li>• 输出关卡装配验证 JSON 回执</li>
+        </ul>
+      </div>
+      <div class="panel" style="border-top: 4px solid #f472b6;">
+        <div class="panel-title"><span class="mono">03_build</span><span class="tag">486L</span></div>
+        <h3 style="font-size:20px; color:#f8fafc; margin-bottom:12px;">双端编译与 APK 打包</h3>
+        <p class="mono" style="font-size:13px; color:#f9a8d4; margin-bottom:14px;">03_build_win64_and_pico_apk.ps1</p>
+        <ul style="font-size:15px; color:#cbd5e1; line-height:1.7; list-style:none;">
+          <li>• 调用 UnrealBuildTool 编译 C++ 模块</li>
+          <li>• 调用 RunUAT BuildCookRun 打包 Win64</li>
+          <li>• 打包 Android ARM64 Vulkan APK</li>
+          <li>• 完整保留编译与 Cook 原始日志</li>
+          <li>• 计算 .exe / .apk 产物 SHA-256</li>
+          <li>• 写入 build_manifest.json 供提交核验</li>
+          <li>• 失败定位精确退出码不吞错</li>
+        </ul>
+      </div>
+      <div class="panel" style="border-top: 4px solid #a78bfa;">
+        <div class="panel-title"><span class="mono">04_soak</span><span class="tag cyan">794L</span></div>
+        <h3 style="font-size:20px; color:#f8fafc; margin-bottom:12px;">30 分钟稳定性压测</h3>
+        <p class="mono" style="font-size:13px; color:#c4b5fd; margin-bottom:14px;">04_run_30min_soak_test.ps1</p>
+        <ul style="font-size:15px; color:#cbd5e1; line-height:1.7; list-style:none;">
+          <li>• 启动成品 -nohmd -FarsideSoakTest</li>
+          <li>• 每 15s 采样 CPU / RAM / 窗口响应</li>
+          <li>• T+1/10/20/29m 自动截屏取证</li>
+          <li>• 扫描 UE 日志零 Fatal/Ensure/Crash</li>
+          <li>• 校验 soak_summary.json 全循环通过</li>
+          <li>• 产出 soak_verdict.json + MD 报告</li>
+          <li>• 严格标注桌面/模拟器/真机边界</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel" style="height:410px;">
+      <div class="panel-title"><span>CONFIG OVERRIDES &amp; SAFETY GUARANTEES</span><span class="tag green">AUDITED</span></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:28px; font-size:16px; color:#cbd5e1; line-height:1.75;">
+        <div>
+          <b style="color:#fbbf24;">Android_OpenXR_Overrides.ini (PICO OS 6 / 4 Ultra)</b><br>
+          • <span class="mono">bBuildForVulkan=True</span> · <span class="mono">bBuildForArm64=True</span> · <span class="mono">bSupportsVulkan=True</span><br>
+          • <span class="mono">MinSDKVersion=29</span> · <span class="mono">TargetSDKVersion=34</span> · <span class="mono">bPackageDataInsideApk=True</span><br>
+          • <span class="mono">vr.MobileMultiView=True</span> · <span class="mono">r.Mobile.ShadingPath=0</span> (Forward Shading)<br>
+          • <span class="mono">AndroidFileServer</span> Shipping 防闪退开关 + OpenXR 启动清单配置
+        </div>
+        <div>
+          <b style="color:#67e8f9;">Win64_OpenXR_Overrides.ini &amp; 工程安全铁律</b><br>
+          • 启用桌面 OpenXR 与 <span class="mono">-nohmd</span> 键鼠回退模式，支持 1920×1080 窗口压测与实机截图<br>
+          • 自动备份原 <span class="mono">DefaultEngine.ini</span> / <span class="mono">DefaultGame.ini</span> / <span class="mono">.uproject</span><br>
+          • 严禁上传任何 API 密钥、私钥、Cookie、手机号至 GitHub 或 Figma<br>
+          • 全部重负载编译/Cook/渲染/压测在 Windows 台式机运行，零消耗 Mac 算力
+        </div>
+      </div>
+    </div>
+    </div>
+<div class="footer">
+  <span>PICO SPACE PROGRAM 2026 // FARSIDE DRIFT // TRACK: IMMERSIVE CONTENT (UNREAL ENGINE 5.5 + OPENXR)</span>
+  <span>SHEET 07 / 08 · VERIFIED FROM scripts/windows/ & ue_upgrade/Config/</span>
+</div>
+</div></body></html>
