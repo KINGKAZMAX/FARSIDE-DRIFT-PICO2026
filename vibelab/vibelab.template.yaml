@@ -1,0 +1,181 @@
+# ==============================================================================
+# FARSIDE DRIFT - PICO Space Program 2026 Vibe Lab Release Config Template
+# ==============================================================================
+# USAGE:
+#   1. Copy this template to a local, gitignored file before editing:
+#        cp vibelab/vibelab.template.yaml vibelab/vibelab.local.yaml
+#   2. Replace ALL "<TBD_...>" placeholders ONLY with real, verified outputs
+#      produced after Windows UE 5.5 build, PICO 4 Ultra testing, and Git push.
+#   3. NEVER commit vibelab/vibelab.local.yaml, phone numbers, tokens, or keys.
+#   4. Do NOT remove or alter the mandatory prefix in metadata.description_zh:
+#        【PICO Space Program 参赛作品】
+# ==============================================================================
+
+schema_version: "1.0"
+
+competition:
+  name: "PICO Space Program 2026"
+  region: "China"
+  portal_url: "https://spaceprogram-cn.picoxr.com/"
+  deadline_utc8: "2026-12-19T09:00:00+08:00"
+  track: "沉浸内容创作 · Unreal OpenXR SDK"
+  target_platform: "PICO OS 6 / PICO 4 Ultra / Full Space Immersive VR"
+
+app:
+  work_name: "FARSIDE DRIFT"
+  localized_subtitle_zh: "月背漂流"
+  package_name: "com.farsidedrift.pico2026"
+  version_name: "2.0.0"
+  version_code: 1
+  engine: "Unreal Engine 5.5"
+  xr_sdk: "OpenXR + PICO OpenXR Plugin"
+  desktop_test_mode: "-nohmd (Windows KB/M)"
+
+metadata:
+  tagline_zh: "坠入月背无线电静默区，手动制动软着陆，在 1/6G 孤独月表用“太空邮箱”向地球发出最后回信。"
+  tagline_en: "Drift into lunar farside radio blackout, land by hand in 1/6G, and use the Space Mailbox to send letters home that reshape your fate."
+
+  # MANDATORY OFFICIAL PREFIX CHECK:
+  # Must start EXACTLY with "【PICO Space Program 参赛作品】" (zero leading spaces).
+  description_zh: >-
+    【PICO Space Program 参赛作品】《FARSIDE DRIFT（月背漂流）》是一款基于 Unreal Engine 5.5 与 OpenXR SDK 专为 PICO OS 6 / PICO 4 Ultra 全空间沉浸式 VR 打造的硬核第一人称月球背面生存与叙事模拟作品（同时支持 Windows 桌面 -nohmd 键鼠验证模式）。
+    玩家将在近月轨道惯性漂流中切入月球背面无线电盲区，操作实体化座舱仪表完成 6-DoF 手动反推制动与月面软着陆；踏入 1/6G 低重力月表执行 EVA 探索、修复受损轨道中继信标，并在有限中继窗口内使用标志性“太空邮箱（Space Mailbox）”向地球发送月背证据与求救信件。地球的延迟回信将导向三大截然不同的结局——返航点火（Return Burn）、留守月背前哨（Stay at Outpost）或紧急漂流救援（Emergency Drift Rescue）。
+    作品具备多窗口实体化空间 HUD、分层 3D 空间音频、动态防眩晕舒适度渐晕与分段转向、完整失败重试、原子级崩溃安全存档读档及开源可扩展的 C++ FarsideDriftCore 架构（历史获奖基础场景资产披露与 v1.0→v2.0 完整迭代证明见公开 GitHub 仓库）。
+
+  description_en: >-
+    【PICO Space Program 参赛作品】FARSIDE DRIFT is a first-person lunar farside survival, spacecraft piloting, and narrative VR experience built with Unreal Engine 5.5 and OpenXR SDK for PICO OS 6 / PICO 4 Ultra Full Space Immersive VR (with Windows Desktop -nohmd KB/M test support).
+    Drift into farside radio blackout, perform manual 6-DoF thruster braking and lunar touchdown, explore in 1/6G EVA to repair orbital relay beacons, and transmit lunar evidence and distress letters via the Space Mailbox terminal. Delayed replies from Earth reshape your outcome across three endings (Return Burn, Stay at Outpost, Emergency Drift Rescue), supported by multi-panel diegetic spatial HUDs, 3D spatial audio, VR comfort vignette/snap-turn options, full failure retry, and atomic save/load.
+
+  content_tags:
+    - "科幻"
+    - "太空探索"
+    - "叙事冒险"
+    - "航天模拟"
+    - "单人沉浸体验"
+
+  feature_tags:
+    - "OpenXR"
+    - "6DoF 手柄交互"
+    - "多窗口空间界面"
+    - "3D 空间音频"
+    - "防眩晕舒适模式"
+    - "原子存档与多结局"
+    - "开源可扩展"
+
+  operation_manual_zh: |
+    【PICO 6DoF 手柄】
+    - 座舱飞行/着陆：左摇杆平移推力，左扳机主反推制动，右摇杆滚转微调，右扳机姿控脉冲/交互，双握持键抓取操控杆与座舱面板。
+    - 1/6G 月表 EVA：左摇杆移动，右摇杆分段转向（菜单可切平滑转向），A 键 1/6G 跳跃，左握持键唤起腕部面板，右扳机维修中继信标/采集证据。
+    - 太空邮箱与系统：射线+右扳机操作空间终端，Y 键切换辅助空间窗，B 键关闭子窗，Menu 键打开暂停/舒适度/存档与检查点重试菜单。
+    【Windows 桌面 -nohmd】
+    - 座舱：WASD 平移推力，E/Q 垂直推力，Space 反推制动，Left Shift 精密 SAS 阻尼，鼠标姿态/右键自由环顾。
+    - EVA：WASD 移动，Space 1/6G 跳跃与喷气，Q 左瞬转，E 扫描证物，F/左键交互，1/2/3 选择邮箱证据包，F5/F9 原子存读档，R 重试，V/T 渐晕与转向切换。
+
+repository:
+  github_url: "<TBD_PUBLIC_GITHUB_REPO_URL>"
+  branch: "main"
+  commit_id: "<TBD_FINAL_40CHAR_COMMIT_ID>"
+  iteration_proof_doc: "docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md"
+  submission_kit_doc: "docs/05_SUBMISSION_AND_VIBELAB_KIT.md"
+
+build_artifacts:
+  # Original read-only baseline (NEVER modify F:\ project!)
+  original_readonly_uproject: 'F:\100_项目\2025 Graduation Design Exhibition\1-SpaceXR\SpaceVR_ShouBing\SpaceVR.uproject'
+  competition_windows_workspace: 'G:\PICO_Moon_2026'
+  ue5_engine_root: 'D:\Program Files\Epic Games\UE_5.5'
+  isolated_win64_only_nvidia_plugins:
+    - "DLSS"
+    - "NIS"
+    - "StreamlineCore"
+    - "StreamlineDLSSG"
+    - "StreamlineDeepDVC"
+    - "StreamlineReflex"
+    - "DLSSMoviePipelineSupport"
+  android_vulkan_apk:
+    path: "<TBD_LOCAL_PATH_TO_FARSIDEDRIFT_ARM64_APK>"
+    abi: "arm64-v8a"
+    graphics_api: "Vulkan"
+    texture_format: "ASTC"
+    file_size_bytes: "<TBD_AFTER_WINDOWS_BUILD>"
+    sha256: "<TBD_ANDROID_APK_SHA256>"
+  win64_desktop_build:
+    path: "<TBD_LOCAL_PATH_TO_WIN64_BUILD>"
+    sha256: "<TBD_WIN64_BUILD_SHA256>"
+
+assets:
+  # Official Vibe Lab asset constraints:
+  # - icon: 1024x1024 JPG <= 4MB
+  # - wide_poster: 2560x1440 JPG <= 5MB
+  # - square_poster: 1024x1024 JPG <= 5MB
+  # - detail_screenshots: 2560x1440 JPG <= 5MB each
+  icon:
+    path: "vibelab/assets/icon_1024x1024.jpg"
+    spec: "1024x1024 JPG <= 4MB"
+    status: "CONCEPT_ASSET_SPEC_VERIFIED_PENDING_FINAL_REVIEW"
+  wide_poster:
+    path: "vibelab/assets/poster_wide_2560x1440.jpg"
+    spec: "2560x1440 JPG <= 5MB"
+    status: "CONCEPT_ASSET_SPEC_VERIFIED_PENDING_FINAL_REVIEW"
+  square_poster:
+    path: "vibelab/assets/poster_square_1024x1024.jpg"
+    spec: "1024x1024 JPG <= 5MB"
+    status: "CONCEPT_ASSET_SPEC_VERIFIED_PENDING_FINAL_REVIEW"
+  detail_screenshots:
+    - path: "vibelab/assets/detail_03_cockpit_blackout_2560x1440.jpg"
+      caption_zh: "第一人称座舱多窗口空间 HUD 与月背黑障惯性漂流（概念图，待实机截图替换）"
+      spec: "2560x1440 JPG <= 5MB"
+      status: "PENDING_WINDOWS_RUNTIME_SCREENSHOT_REPLACEMENT"
+    - path: "vibelab/assets/detail_01_lunar_eva_2560x1440.jpg"
+      caption_zh: "1/6G 月表 EVA 腕部面板与中继信标修复（概念图，待实机截图替换）"
+      spec: "2560x1440 JPG <= 5MB"
+      status: "PENDING_WINDOWS_RUNTIME_SCREENSHOT_REPLACEMENT"
+    - path: "vibelab/assets/detail_02_space_mailbox_2560x1440.jpg"
+      caption_zh: "太空邮箱空间终端发信与地球延迟回信（概念图，待实机截图替换）"
+      spec: "2560x1440 JPG <= 5MB"
+      status: "PENDING_WINDOWS_RUNTIME_SCREENSHOT_REPLACEMENT"
+    - path: "vibelab/assets/detail_04_return_burn_2560x1440.jpg"
+      caption_zh: "地球回信触发返航点火终章（概念图，待实机截图替换）"
+      spec: "2560x1440 JPG <= 5MB"
+      status: "PENDING_WINDOWS_RUNTIME_SCREENSHOT_REPLACEMENT"
+  demo_video:
+    path: "<TBD_ASSETS_DIR>/farside_drift_demo.mp4"
+    status: "PENDING_HEADSET_TEST"
+
+prior_work_disclosure:
+  has_prior_awarded_work: true
+  original_title: "《望宇逐月 Cosmic Embodiment》"
+  original_codenames:
+    - "SpaceVR_ShouBing"
+    - "MOON GAZING"
+  award_competition: "第十三届全国大学生数字媒体科技作品及创意竞赛（国际赛）"
+  award_level: "全国总决赛三等奖"
+  award_date: "2025-10"
+  certificate_number: "2025238693"
+  lead_author: "蔡智鑫"
+  author_rank: 1
+  disclosure_doc_path: "docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md"
+
+ai_toolchain_disclosure:
+  orchestration: "Antigravity Multi-Agent Orchestration"
+  code_and_automation: "Codex"
+  prop_generation_3d: "Tripo H3.5"
+  game_engine: "Unreal Engine 5.5 + OpenXR SDK"
+  publishing_cli: "PICO CLI (pico-cli)"
+
+verification_gates:
+  # Honesty rule: DO NOT switch any status to PASSED until real execution completes.
+  win64_compile_and_plugin_isolation: "PENDING_WINDOWS_EXECUTION"
+  desktop_nohmd_7act_playthrough: "PENDING_WINDOWS_EXECUTION"
+  android_arm64_vulkan_packaging: "PENDING_WINDOWS_EXECUTION"
+  pico_install_launch_resume_exit: "PENDING_HEADSET_TEST"
+  continuous_30min_soak_test: "PENDING_HEADSET_TEST"
+  vibelab_asset_spec_check: "PENDING_WINDOWS_EXECUTION"
+
+official_web_confirmation_form:
+  # Keep personal phone number ONLY in gitignored vibelab.local.yaml
+  submitter_phone: "<FILL_ONLY_IN_LOCAL_GITIGNORED_FILE>"
+  work_name: "FARSIDE DRIFT"
+  github_url: "<TBD_PUBLIC_GITHUB_REPO_URL>"
+  vibelab_uploaded_and_confirmed: false  # Switch to true ("是") ONLY after Vibe Lab publish succeeds
+  vibelab_app_id: "<TBD_AFTER_PICO_CLI_PUBLISH>"
+  vibelab_submission_receipt: "<TBD_AFTER_PICO_CLI_PUBLISH>"

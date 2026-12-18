@@ -1,0 +1,168 @@
+# ==============================================================================
+# FARSIDE DRIFT - Unreal Engine 5.5 + PICO OpenXR Competition .gitignore
+# ==============================================================================
+# TRACKED BY DESIGN (never ignored):
+#   - Source/
+#   - Config/
+#   - docs/
+#   - scripts/
+#   - vibelab/vibelab.template.yaml
+#   - README.md
+#   - .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Unreal Engine 5.5 Generated Build, Cache & Runtime Directories
+# ------------------------------------------------------------------------------
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Platforms/*/Binaries/
+Platforms/*/Intermediate/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+Plugins/*/DerivedDataCache/
+*.xcodeproj/
+*.xcworkspace/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+compile_commands.json
+.clangd/
+.cache/
+
+# Unreal Engine autosaves, backups & developer-local folders
+Content/Developers/
+Content/Collections/
+*_Auto*.umap
+*_Auto*.uasset
+*_BuiltData.uasset.bak
+
+# ------------------------------------------------------------------------------
+# Packaged Builds, Mobile Artifacts & Large Binary Outputs
+# ------------------------------------------------------------------------------
+*.apk
+*.aab
+*.obb
+*.ipa
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.pdb
+*.sym
+*.pak
+*.ucas
+*.utoc
+*.sig
+*.dmp
+*.mdmp
+*.crash
+/Android_ASTC/
+/Android_ETC2/
+/Android_DXT/
+/Android_Multi/
+/Windows/
+/WindowsNoEditor/
+/WindowsClient/
+/WindowsServer/
+!scripts/windows/
+!Config/Windows/
+!ue_upgrade/Config/Windows/
+StagedBuilds/
+Packaged/
+Dist/
+Release/
+Out/
+
+# Keep Android manifest/icon overrides under Build/Android/ if explicitly added,
+# while ignoring generated build intermediates under Build/
+Build/*
+!Build/Android/
+Build/Android/src/
+Build/Android/gradle/
+Build/Android/build/
+
+# ------------------------------------------------------------------------------
+# Android / Gradle / Signing Keystores (NEVER commit signing keys!)
+# ------------------------------------------------------------------------------
+.gradle/
+local.properties
+*.keystore
+*.jks
+*.pk8
+*.x509.pem
+
+# ------------------------------------------------------------------------------
+# Secrets, Auth Tokens, Local Overrides & Private Submitter Info
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env.local
+*secret*
+*Secret*
+*token*
+*Token*
+*credential*
+*Credential*
+*.pem
+*.key
+*.p12
+*.pfx
+.pico/
+.vibelab/
+/assets/
+pico-cli-auth*
+vibelab/vibelab.local.yaml
+vibelab/*.local.yaml
+vibelab/*.secret.yaml
+vibelab/secrets/
+figma_boards/previews/
+figma_boards/figma_*.json
+figma_boards/png/
+figma_boards/refs/
+
+# ------------------------------------------------------------------------------
+# Logs, Temporary Files, Test Dumps & Scripting Caches
+# ------------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+
+# ------------------------------------------------------------------------------
+# Operating System Metadata (macOS & Windows)
+# ------------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

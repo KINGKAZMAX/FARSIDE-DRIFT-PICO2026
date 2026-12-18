@@ -1,0 +1,39 @@
+# PICO Vibe Lab Official Release Configuration (pico-release-cli-cn 0.1.16)
+# Note: `app.id` is populated automatically by `pico-release-cli-cn --json add`.
+# Publishing workspace `assets/` and `.vibelab/` remain excluded from Git per PICO Release CLI rules.
+
+app:
+  name: FARSIDE DRIFT
+  slogan: 月背失联惯性漂流、手动着陆与太空邮箱回信的硬科幻 VR 沉浸体验
+  description: >-
+    【PICO Space Program 参赛作品】《FARSIDE DRIFT》基于曾获第十三届全国大学生数字媒体科技作品及创意竞赛全国总决赛三等奖（证书号 2025238693）的原作《望宇逐月 Cosmic Embodiment》进行重大引擎与玩法重构升级。本作面向 PICO OS 6 / PICO 4 Ultra 沉浸内容创作赛道，基于 Unreal Engine 5.5 与 OpenXR / Vulkan 打造：玩家以第一人称驾驶登月飞船进入月球背面失联区，借助三联空间弧面 HUD 面板体验 6-DOF 牛顿惯性漂流与手动反推着陆；随后切换 1/6G 低重力出舱探索，依次校准三座月背中继信标并采集地质与残骸证据；最终在月球前哨站操作标志性的「太空邮箱」向地球发射求援信，历经真实地月光速延迟接收地球回信，并亲手抉择「轨道返航 / 月背守望 / 漂流信标」三种结局。支持座舱防晕参考笼、动态暗角、30° 分段转向、原子存读档及双端键鼠与手柄操作。
+  tags:
+    - vibelab_server_vibe_app_tag_role_playing
+  category: game
+  icon: assets/icon_1024x1024.jpg
+  landscape: assets/poster_wide_2560x1440.jpg
+  detail_images:
+    - assets/detail_01_lunar_eva_2560x1440.jpg
+    - assets/detail_02_space_mailbox_2560x1440.jpg
+    - assets/detail_03_cockpit_blackout_2560x1440.jpg
+    - assets/detail_04_return_burn_2560x1440.jpg
+  videos: []
+
+version:
+  name: 2.0.0
+  notes: >-
+    v2.0.0 参赛重大迭代：相较 v1.0 展陈版《望宇逐月》（证书号 2025238693），全新编写 UE 5.5 C++ 核心模块 FarsideDriftCore（20 份双端源码，覆盖 7 幕完整闭环、3 联空间 HUD、1/6G 低重力出舱、3 节点信标、太空邮箱光速回信、3 分支结局与原子存读档），隔离原工程 Win64 专用 DLSS/Streamline 插件并切换至 OpenXR + Android ARM64 Vulkan，配套 30 分钟连续稳定性自动压测与开源构建脚本。
+  review_notes: >-
+    1. 本作品为 PICO Space Program 2026「沉浸内容创作 · Unreal OpenXR」赛道参赛作品，在曾获奖原作《望宇逐月 Cosmic Embodiment》基础上完成底层 C++ 与玩法重构（详见仓库 docs/04_ITERATION_PROOF_AND_AWARD_HISTORY.md）。
+    2. 操作指引：PICO 双手柄左摇杆/扳机推进、右摇杆姿态（支持 30° 防晕分段转向）、右扳机反推制动、A 键出舱/修复信标/操作太空邮箱；Windows 桌面调试（-nohmd）支持 WASD/QE/Space/F/1-2-3/F5/F9。
+    3. 实机验证记录与 30 分钟连续运行日志将随最终 Commit ID 同步归档于仓库。
+
+build:
+  repo_url: https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026
+  repo_visibility: public
+  tech_stack: ue
+  ai_tool: Antigravity
+  ai_model: Gemini 4 Neon
+  features:
+    - controller_support
+  teammates: []
