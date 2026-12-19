@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FARSIDE DRIFT — Build with AI: PICO Space Program Global Pitch Deck (10 Slides)</title>
+<style>
+  :root {
+    --void: #04070c;
+    --obsidian: #09101a;
+    --panel: rgba(13, 21, 34, 0.92);
+    --card: rgba(17, 27, 42, 0.86);
+    --amber: #f5a623;
+    --amber-hi: #ffc966;
+    --amber-dim: rgba(245, 166, 35, 0.16);
+    --cyan: #38d9e8;
+    --cyan-dim: rgba(56, 217, 232, 0.15);
+    --emerald: #2ee6a6;
+    --emerald-dim: rgba(46, 230, 166, 0.14);
+    --crimson: #ff4b5c;
+    --crimson-dim: rgba(255, 75, 92, 0.16);
+    --text: #eef4fb;
+    --sub: #a3b5ca;
+    --muted: #6e839c;
+    --border: rgba(163, 181, 202, 0.22);
+    --border-amber: rgba(245, 166, 35, 0.44);
+    --mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #020408;
+    color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Viewport Stage Scaling a Crisp 1920x1080 Logical Slide Canvas */
+  #deckStage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0a1220 0%, #020408 80%);
+  }
+
+  .slide {
+    width: 1920px; height: 1080px;
+    position: absolute;
+    background: var(--void);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    padding: 54px 78px 58px 78px;
+    box-shadow: 0 32px 120px rgba(0, 0, 0, 0.9);
+    border: 1px solid rgba(245, 166, 35, 0.25);
+    transform-origin: center center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Subtle Aerospace Grid & Top Glow Line */
+  .slide::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(245, 166, 35, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 166, 35, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    z-index: 0;
+  }
+  .slide::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, var(--amber) 35%, var(--cyan) 65%, transparent 100%);
+    z-index: 2;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Slide Header & Footer */
+  .s-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px; margin-bottom: 24px;
+    border-bottom: 1px solid rgba(245, 166, 35, 0.28);
+  }
+  .s-kicker {
+    font-family: var(--mono); font-size: 15px; font-weight: 700;
+    letter-spacing: 0.18em; color: var(--amber); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .s-title {
+    font-size: 42px; font-weight: 800; letter-spacing: -0.015em; color: #ffffff;
+    line-height: 1.12;
+  }
+  .s-title span { color: var(--amber-hi); }
+  .s-badge {
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    padding: 8px 15px; border-radius: 6px;
+    background: var(--amber-dim); border: 1px solid var(--border-amber);
+    color: var(--amber-hi); white-space: nowrap; flex-shrink: 0;
+  }
+
+  .s-body { flex: 1; display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+
+  .s-foot {
+    margin-top: auto; padding-top: 14px;
+    border-top: 1px solid rgba(163, 181, 202, 0.14);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 13.5px; color: var(--muted);
+  }
+  .s-foot strong { color: var(--amber); }
+
+  /* Reusable Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; flex: 1; min-height: 0; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 26px; flex: 1; min-height: 0; }
+  .grid-2-rightwide { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 24px; flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card.amber { border-color: var(--border-amber); background: linear-gradient(180deg, rgba(245, 166, 35, 0.08) 0%, var(--panel) 40%); }
+  .card.cyan { border-color: rgba(56, 217, 232, 0.42); background: linear-gradient(180deg, rgba(56, 217, 232, 0.08) 0%, var(--panel) 40%); }
+  .card.emerald { border-color: rgba(46, 230, 166, 0.42); background: linear-gradient(180deg, rgba(46, 230, 166, 0.08) 0%, var(--panel) 40%); }
+  .card.crimson { border-color: rgba(255, 75, 92, 0.48); background: linear-gradient(180deg, rgba(255, 75, 92, 0.09) 0%, var(--panel) 40%); }
+
+  .c-label {
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    letter-spacing: 0.14em; color: var(--amber); text-transform: uppercase;
+  }
+  .c-label.cyan { color: var(--cyan); }
+  .c-label.emerald { color: var(--emerald); }
+  .c-label.crimson { color: #ff7a87; }
+
+  .c-h3 { font-size: 23px; font-weight: 800; color: #fff; line-height: 1.24; }
+  .c-p { font-size: 17.5px; color: var(--sub); line-height: 1.52; }
+  .c-p strong { color: #fff; }
+
+  .ul-clean { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .ul-clean li {
+    font-size: 17px; color: var(--sub); line-height: 1.46;
+    padding-left: 20px; position: relative;
+  }
+  .ul-clean li::before {
+    content: "\25B8"; position: absolute; left: 0; color: var(--amber); font-weight: 800;
+  }
+  .ul-clean li strong { color: #fff; }
+
+  /* Tag Pills */
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
+  }
+  .tag.amber { background: var(--amber-dim); border-color: var(--border-amber); color: var(--amber-hi); }
+  .tag.cyan { background: var(--cyan-dim); border-color: rgba(56, 217, 232, 0.45); color: var(--cyan); }
+  .tag.emerald { background: var(--emerald-dim); border-color: rgba(46, 230, 166, 0.45); color: var(--emerald); }
+  .tag.crimson { background: var(--crimson-dim); border-color: rgba(255, 75, 92, 0.45); color: #ff8a95; }
+
+  /* Aerospace Data Tables */
+  table.aero-table {
+    width: 100%; border-collapse: collapse; font-size: 15.5px;
+  }
+  table.aero-table th {
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    text-align: left; padding: 10px 13px;
+    background: rgba(245, 166, 35, 0.14); color: var(--amber-hi);
+    border-bottom: 2px solid var(--border-amber);
+  }
+  table.aero-table td {
+    padding: 9.5px 13px; border-bottom: 1px solid rgba(163, 181, 202, 0.15);
+    color: var(--sub); vertical-align: top; line-height: 1.42;
+  }
+  table.aero-table td strong { color: #fff; }
+  table.aero-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.018); }
+
+  code {
+    font-family: var(--mono); font-size: 0.88em;
+    padding: 1.5px 5.5px; border-radius: 4px;
+    background: rgba(56, 217, 232, 0.12); color: var(--cyan);
+  }
+
+  /* Stat Metric Boxes */
+  .stat-num {
+    font-family: var(--mono); font-size: 40px; font-weight: 900;
+    color: var(--amber-hi); line-height: 1.05;
+  }
+  .stat-num.cyan { color: var(--cyan); }
+  .stat-num.emerald { color: var(--emerald); }
+  .stat-lbl { font-size: 14px; color: var(--sub); margin-top: 5px; }
+
+  /* Act Timeline Pills (Slide 3) */
+  .act-flow {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 11px;
+  }
+  .act-node {
+    background: var(--card); border: 1px solid var(--border-amber);
+    border-radius: 12px; padding: 14px 13px; position: relative;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .act-node .an-num { font-family: var(--mono); font-size: 12px; color: var(--amber); font-weight: 800; }
+  .act-node .an-t { font-size: 17.5px; font-weight: 800; color: #fff; line-height: 1.2; }
+  .act-node .an-d { font-size: 13.8px; color: var(--sub); line-height: 1.4; }
+  .act-node .an-cp { margin-top: auto; font-family: var(--mono); font-size: 11px; color: var(--cyan); padding-top: 4px; }
+
+  /* Gallery Grid (Slide 9) */
+  .gallery-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
+    gap: 14px; flex: 1; min-height: 0;
+  }
+  .gal-tile {
+    position: relative; border-radius: 11px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at 50% 35%, rgba(56, 217, 232, 0.14), #08101c 75%);
+    display: flex; flex-direction: column;
+    min-height: 0; height: 100%;
+  }
+  .gal-media {
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
+    background: linear-gradient(135deg, #0b1626 0%, #050a12 100%);
+  }
+  .gal-media img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .gal-cap {
+    padding: 8px 11px; background: rgba(6, 11, 18, 0.94);
+    border-top: 1px solid rgba(163, 181, 202, 0.18);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .gal-cap .gt { font-size: 13px; font-weight: 700; color: #fff; }
+  .gal-cap .gm { font-family: var(--mono); font-size: 11px; color: var(--amber-hi); white-space: nowrap; }
+
+  /* Floating Presentation Controls (Hidden in Print) */
+  .deck-controls {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(7, 13, 22, 0.9);
+    border: 1px solid var(--border-amber);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+    font-family: var(--mono); font-size: 12px; color: var(--text);
+  }
+  .ctrl-btn {
+    background: rgba(245, 166, 35, 0.14); color: var(--amber-hi);
+    border: 1px solid rgba(245, 166, 35, 0.4); border-radius: 6px;
+    padding: 5px 11px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .ctrl-btn:hover { background: rgba(245, 166, 35, 0.3); }
+  .dot-nav { display: flex; gap: 6px; align-items: center; margin: 0 6px; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, 0.22); transition: all 0.2s;
+  }
+  .dot.active { background: var(--amber); width: 24px; border-radius: 5px; box-shadow: 0 0 10px var(--amber); }
+
+  /* Print-to-PDF Support: Exact 16:9 Landscape Pages */
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #04070c !important; overflow: visible !important; height: auto !important; }
+    #deckStage { position: static !important; display: block !important; background: none !important; }
+    .deck-controls { display: none !important; }
+    .slide {
+      display: flex !important;
+      position: relative !important;
+      transform: none !important;
+      width: 1920px !important; height: 1080px !important;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: none !important;
+      border: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deckStage">
+
+  <!-- =======================================================================
+       SLIDE 01: COVER
+       ======================================================================= -->
+  <section class="slide active" data-slide="1" style="padding: 64px 86px;">
+    <!-- Procedural SVG Lunar Farside Horizon & Earthrise Hero Backdrop -->
+    <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;">
+      <defs>
+        <radialGradient id="gGlow" cx="74%" cy="30%" r="48%">
+          <stop offset="0%" stop-color="#f5a623" stop-opacity="0.18"/>
+          <stop offset="45%" stop-color="#38d9e8" stop-opacity="0.07"/>
+          <stop offset="100%" stop-color="#04070c" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gEarth" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#87dcff"/>
+          <stop offset="48%" stop-color="#1e6fc9"/>
+          <stop offset="88%" stop-color="#092145"/>
+          <stop offset="100%" stop-color="#030812"/>
+        </radialGradient>
+        <linearGradient id="gMoon" x1="0%" y1="0%" x2="100%" y2="40%">
+          <stop offset="0%" stop-color="#9aa4b2"/>
+          <stop offset="35%" stop-color="#36404d"/>
+          <stop offset="68%" stop-color="#0d131c"/>
+          <stop offset="100%" stop-color="#04070c"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#gGlow)"/>
+      <!-- Restrained Deep-Space Starfield -->
+      <g fill="#ffffff" opacity="0.68">
+        <circle cx="140" cy="120" r="1.4"/><circle cx="380" cy="88" r="1.8"/><circle cx="620" cy="180" r="1.2"/>
+        <circle cx="940" cy="95" r="1.6"/><circle cx="1180" cy="150" r="1.3"/><circle cx="1320" cy="84" r="2.0"/>
+        <circle cx="1640" cy="140" r="1.5"/><circle cx="1790" cy="210" r="1.8"/><circle cx="1510" cy="270" r="1.2"/>
+        <circle cx="1120" cy="310" r="1.4"/><circle cx="1720" cy="390" r="1.3"/><circle cx="1390" cy="430" r="1.2"/>
+      </g>
+      <!-- Earth rising over dark farside horizon -->
+      <circle cx="1495" cy="365" r="150" fill="#38a6ff" opacity="0.15"/>
+      <circle cx="1495" cy="365" r="112" fill="url(#gEarth)"/>
+      <path d="M1420 332 Q1490 298 1565 346" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.42"/>
+      <path d="M1442 404 Q1510 426 1572 386" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.32"/>
+      <!-- L2 Optical Relay Orbit Arc -->
+      <ellipse cx="1495" cy="518" rx="390" ry="182" fill="none" stroke="#f5a623" stroke-width="1.6" stroke-dasharray="8 8" opacity="0.45"/>
+      <circle cx="1768" cy="390" r="7" fill="#38d9e8"/>
+      <text x="1615" y="368" fill="#38d9e8" font-family="monospace" font-size="15" font-weight="bold">LAGRANGE L2 · T+1.28s</text>
+      <!-- Razor-sharp Lunar Horizon Sphere -->
+      <circle cx="1060" cy="2225" r="1615" fill="url(#gMoon)" stroke="rgba(225,235,248,0.42)" stroke-width="2"/>
+      <!-- Shaded Craters on Lunar Limb -->
+      <ellipse cx="1180" cy="760" rx="110" ry="30" fill="#06090f" opacity="0.72" stroke="rgba(210,222,238,0.28)" stroke-width="1.5"/>
+      <ellipse cx="1480" cy="840" rx="150" ry="38" fill="#05080d" opacity="0.78" stroke="rgba(210,222,238,0.22)" stroke-width="1.5"/>
+      <ellipse cx="860" cy="810" rx="85" ry="22" fill="#070b12" opacity="0.65" stroke="rgba(210,222,238,0.32)" stroke-width="1.5"/>
+    </svg>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <span class="tag amber" style="font-size:14.5px;padding:7px 14px;">BUILD WITH AI — PICO SPACE PROGRAM (GLOBAL / DEVPOST · FEB 1, 2027)</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="tag cyan" style="font-size:14px;padding:7px 13px;">UNITY &amp; XR TRACK</span>
+        <span class="tag emerald" style="font-size:14px;padding:7px 13px;">BEST XR PORT (GAME)</span>
+        <span class="tag amber" style="font-size:14px;padding:7px 13px;">BEST USE OF AGENTIC WORKFLOW</span>
+      </div>
+    </div>
+
+    <div style="margin-top:96px;max-width:1160px;">
+      <div style="font-family:var(--mono);font-size:19px;letter-spacing:0.24em;color:var(--amber);font-weight:700;margin-bottom:14px;">
+        MISSION SELENE-09 // LANDER DUSK-4 · ONBOARD FLIGHT AI VESTA-7
+      </div>
+      <h1 style="font-family:var(--mono);font-size:112px;font-weight:900;letter-spacing:0.09em;color:#ffffff;line-height:0.96;text-shadow:0 0 48px rgba(245,166,35,0.36);">
+        FARSIDE DRIFT
+      </h1>
+      <div style="font-size:31px;font-weight:700;letter-spacing:0.04em;color:var(--amber-hi);margin-top:18px;">
+        Hard Sci-Fi Lunar Farside Survival, 6-DOF Piloting &amp; Space Mailbox VR
+      </div>
+      <p style="font-size:23px;color:var(--sub);line-height:1.58;margin-top:22px;max-width:980px;">
+        Engineered for <strong style="color:#fff;">PICO OS 6 / PICO 4 Ultra</strong> &amp; the <strong style="color:#fff;">Official PICO Emulator</strong> via dual-engine <strong style="color:var(--cyan);">UE 5.5 OpenXR + Unity Spatial</strong> architecture.
+        Manual retro-burn touchdown · 1/6G lunar EVA · <strong style="color:var(--amber-hi);">384,400 km Space Mailbox with T+1.28s light-time Earth replies</strong>.
+      </p>
+    </div>
+
+    <div style="margin-top:auto;display:grid;grid-template-columns:1.25fr 1.15fr 0.95fr;gap:20px;">
+      <div class="card amber" style="padding:17px 21px;gap:7px;">
+        <div class="c-label">MANDATORY PRIOR WORK DISCLOSURE</div>
+        <div style="font-size:17px;color:#fff;font-weight:700;">Zhixin Cai (1st Author) — Road to San Jose Finale</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.48;">
+          Truthfully ported &amp; rebuilt from prior PCVR graduation project <em>Cosmic Embodiment</em> (National 3rd Prize, International Track, <code>Oct 2025</code>, Cert <code>#2025238693</code>). Original source vault kept <strong>100% read-only</strong>; all V2.0.0 code &amp; shaders built post Nov 18, 2026.
+        </div>
+      </div>
+      <div class="card cyan" style="padding:17px 21px;gap:7px;">
+        <div class="c-label cyan">PUBLIC OPEN-SOURCE &amp; DESIGN VAULT</div>
+        <div style="font-family:var(--mono);font-size:13.5px;color:#fff;line-height:1.68;">
+          GitHub (<strong>MIT License</strong>):<br/>
+          github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026<br/>
+          Figma Pro Vault (<strong>70 Boards / 9 Pages</strong>):<br/>
+          figma.com/design/y89rIdvjJJCTzIGBJM32yG/
+        </div>
+      </div>
+      <div class="card emerald" style="padding:17px 21px;gap:7px;">
+        <div class="c-label emerald">ZERO-FABRICATION STANDARD</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.48;">
+          Mac Static CI <code>45/45 PASS</code> &amp; Web QA <code>17/17 PASS</code> strictly separated from <code>[PENDING WINDOWS EXECUTION]</code> &amp; <code>[PENDING PICO EMULATOR / HEADSET TEST]</code>. Zero fabricated FPS.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 02: THE VISION & HARD SCI-FI SOLITUDE
+       ======================================================================= -->
+  <section class="slide" data-slide="2">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">02 / THE VISION &amp; HARD SCI-FI SOLITUDE</div>
+        <h2 class="s-title">Why the Lunar Farside? <span>Optical Discipline &times; 1.28-Second Physics</span></h2>
+      </div>
+      <span class="s-badge">NASA ARTEMIS / LRO &amp; SPACEX ENGINEERING DISCIPLINE</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card amber">
+            <div class="c-label">PILLAR 01 · NASA ARTEMIS / LRO OPTICAL REALISM</div>
+            <div class="c-h3">Pitch-Black Vacuum, Grazing 8&deg;&ndash;15&deg; Shadows &amp; True-Scale Earthrise</div>
+            <p class="c-p">
+              No neon cyberpunk haze, no fake atmospheric fog, no Hollywood starfields over sunlit regolith. Guided by <strong>NASA LRO South Pole-Aitken Basin</strong> photometry and <strong>Artemis I Orion</strong> orbital imagery, stark sunlit crater rims contrast against near-black Permanently Shadowed Regions while Earth rises at true angular scale (3.7&times; lunar diameter).
+            </p>
+          </div>
+          <div class="card cyan">
+            <div class="c-label cyan">PILLAR 02 · SPACEX STARSHIP HLS &amp; CREW DRAGON COCKPIT</div>
+            <div class="c-h3">Minimalist Glass Avionics + Tactile VR Hardware Controls</div>
+            <p class="c-p">
+              Matte-white thermal coatings, brushed 304L stainless steel, carbon-composite bulkheads, and high-contrast monochrome/amber vector telemetry — paired with physical flip switches, safety guards, throttle levers, and upper-ring retro-burn thrusters built for intuitive 6-DOF controller interaction.
+            </p>
+          </div>
+          <div class="card emerald">
+            <div class="c-label emerald">PILLAR 03 · ACOUSTIC SOLITUDE &amp; SPEED-OF-LIGHT TENSION</div>
+            <div class="c-h3">384,400 km of Radio Silence Turned Into an Emotional VR Mechanic</div>
+            <p class="c-p">
+              When Earth dips below the farside limb, signal-to-noise drops to zero (<code>LOS</code>). External space is <strong>completely silent</strong>; players hear only bone-conducted helmet breathing, switch clicks, and hull resonance — making the <strong>1.28-second one-way light delay</strong> back to Earth feel palpably real.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right side visual telemetry card -->
+        <div class="card" style="justify-content:space-between;background:radial-gradient(circle at 50% 28%, rgba(56,217,232,0.12), rgba(9,16,26,0.96) 68%);">
+          <div>
+            <div class="c-label cyan">EARTH-MOON OPTICAL RELAY MODEL</div>
+            <div class="c-h3" style="margin-top:4px;">Farside Blackout &amp; L2 Light-Time Geometry</div>
+          </div>
+          <svg viewBox="0 0 640 340" style="width:100%;height:auto;">
+            <defs>
+              <linearGradient id="beamG" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f5a623"/>
+                <stop offset="100%" stop-color="#2ee6a6"/>
+              </linearGradient>
+            </defs>
+            <!-- Optical Laser Relay Arc -->
+            <path d="M 465 185 Q 575 90 545 55 Q 410 45 120 175" fill="none" stroke="url(#beamG)" stroke-width="4" stroke-dasharray="10 6"/>
+            <!-- Blocked Direct LOS Line -->
+            <line x1="166" y1="183" x2="392" y2="185" stroke="#ff4b5c" stroke-width="2" stroke-dasharray="5 5" opacity="0.65"/>
+            <text x="278" y="206" text-anchor="middle" fill="#ff7a87" font-family="monospace" font-size="12" font-weight="bold">DIRECT RF BLOCKED BY LUNAR BODY</text>
+            <!-- Earth -->
+            <circle cx="110" cy="180" r="56" fill="#1e6fc9" stroke="#7fd8ff" stroke-width="3"/>
+            <text x="110" y="264" text-anchor="middle" fill="#eef4fb" font-family="monospace" font-size="15" font-weight="bold">EARTH · HOME-BASE</text>
+            <text x="110" y="286" text-anchor="middle" fill="#6e839c" font-family="monospace" font-size="12.5">Flight Director Zhou Lan</text>
+            <!-- Moon -->
+            <circle cx="430" cy="185" r="38" fill="#6f7a88"/>
+            <path d="M 430 147 A 38 38 0 0 1 430 223 Z" fill="#0d131c"/>
+            <circle cx="466" cy="185" r="6" fill="#f5a623"/>
+            <text x="430" y="252" text-anchor="middle" fill="#ffc966" font-family="monospace" font-size="14.5" font-weight="bold">OUTPOST 04 (46.8°S)</text>
+            <text x="430" y="274" text-anchor="middle" fill="#6e839c" font-family="monospace" font-size="12.5">South Pole-Aitken Farside</text>
+            <!-- L2 Relay -->
+            <circle cx="548" cy="56" r="11" fill="#38d9e8"/>
+            <circle cx="548" cy="56" r="22" fill="none" stroke="#38d9e8" stroke-width="1.5" opacity="0.6"/>
+            <text x="548" y="26" text-anchor="middle" fill="#38d9e8" font-family="monospace" font-size="13.5" font-weight="bold">LAGRANGE L2 RELAY</text>
+            <!-- Distance Callout -->
+            <rect x="198" y="96" width="242" height="60" rx="8" fill="rgba(4,7,12,0.9)" stroke="#f5a623" stroke-width="1.5"/>
+            <text x="319" y="122" text-anchor="middle" fill="#ffc966" font-family="monospace" font-size="18" font-weight="bold">384,400 KM</text>
+            <text x="319" y="144" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="12.5">T+1.28s ONE-WAY · 2.56s RTT</text>
+          </svg>
+          <div class="grid-3" style="gap:12px;">
+            <div class="card" style="padding:13px;text-align:center;">
+              <div class="stat-num" style="font-size:30px;">1.28s</div>
+              <div class="stat-lbl" style="font-size:12.5px;">One-Way Light-Time</div>
+            </div>
+            <div class="card" style="padding:13px;text-align:center;">
+              <div class="stat-num cyan" style="font-size:30px;">3&times;3&times;3</div>
+              <div class="stat-lbl" style="font-size:12.5px;">Dynamic Reply Matrix</div>
+            </div>
+            <div class="card" style="padding:13px;text-align:center;">
+              <div class="stat-num emerald" style="font-size:30px;">1/6 G</div>
+              <div class="stat-lbl" style="font-size:12.5px;">1.62 m/s&sup2; Lunar EVA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Build with AI — PICO Space Program Global (Devpost)</span>
+      <span>SLIDE 02 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 03: COMPLETE 7-ACT GAMEPLAY LOOP & THE ICONIC SPACE MAILBOX
+       ======================================================================= -->
+  <section class="slide" data-slide="3">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">03 / COMPLETE 7-ACT GAMEPLAY LOOP &amp; THE SPACE MAILBOX</div>
+        <h2 class="s-title">7-Act Playable Survival Loop &amp; <span>The Iconic Space Mailbox</span></h2>
+      </div>
+      <span class="s-badge">24&ndash;34 MIN FULL RUN · 7 ATOMIC CHECKPOINTS · 3s CRASH RETRY</span>
+    </div>
+
+    <div class="s-body">
+      <!-- 7-Act Horizontal Flowchart -->
+      <div class="act-flow">
+        <div class="act-node">
+          <div class="an-num">ACT 01 · 2-3m</div>
+          <div class="an-t">Orbital Wake</div>
+          <div class="an-d">Calibrate posture aboard <code>DUSK-4</code>; flip <code>SW_MainBus</code> &amp; <code>SW_HoloArray</code> to deploy 3-panel HUD; Gyro #2 thermal fault hits.</div>
+          <div class="an-cp">CP_01_ORBIT_WAKE</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 02 · 3-4m</div>
+          <div class="an-t">Farside Blackout</div>
+          <div class="an-d">Earth drops beneath the lunar limb triggering <code>LOS</code> silence; fire manual cold-gas RCS jets to damp tumble into <code>&le;1.5&deg;/s</code> green band.</div>
+          <div class="an-cp">CP_02_BLACKOUT</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 03 · 3-5m</div>
+          <div class="an-t">Retro-Burn Touchdown</div>
+          <div class="an-d">1,850m manual descent; safe touchdown <code>&le;4.5 m/s</code> (S-rank <code>&le;2.2 m/s</code>); overspeed triggers clean 3s zero-reload <code>CrashRetry</code>.</div>
+          <div class="an-cp">CP_03_TOUCHDOWN</div>
+        </div>
+        <div class="act-node">
+          <div class="an-num">ACT 04 · 7-10m</div>
+          <div class="an-t">1/6G EVA &amp; 3 Beacons</div>
+          <div class="an-d">Step onto Aitken Basin (<code>1.62 m/s&sup2;</code>); align <code>RELAY_ALPHA</code>, <code>BETA</code>, &amp; <code>GAMMA</code> (phase / harmonic / gyro swap) + gather 3 logs.</div>
+          <div class="an-cp">CP_04_RELAYS_OK</div>
+        </div>
+        <div class="act-node" style="border-color:var(--cyan);background:rgba(56,217,232,0.09);">
+          <div class="an-num" style="color:var(--cyan);">ACT 05 · 3-4m</div>
+          <div class="an-t">Space Mailbox</div>
+          <div class="an-d">Insert <code>EVD-01..03</code> into optical scanner, pick mission stance + personal postscript, &amp; pull physical lever for L2 laser uplink.</div>
+          <div class="an-cp">CP_05_MAILBOX</div>
+        </div>
+        <div class="act-node" style="border-color:var(--emerald);background:rgba(46,230,166,0.08);">
+          <div class="an-num" style="color:var(--emerald);">ACT 06 · 3-4m</div>
+          <div class="an-t">T+1.28s Earth Reply</div>
+          <div class="an-d">Wait across real Earth-Moon light propagation as Home-Base decodes evidence &amp; sends a tailored reply; lift guard to pick protocol.</div>
+          <div class="an-cp">CP_06_EARTH_REPLY</div>
+        </div>
+        <div class="act-node" style="border-color:var(--amber-hi);background:rgba(245,166,35,0.11);">
+          <div class="an-num">ACT 07 · 3-5m</div>
+          <div class="an-t">3 Playable Endings</div>
+          <div class="an-d">Execute your chosen spatial finale, receive Mission Grade Card, or replay directly from Space Mailbox / hardcore no-SAS mode.</div>
+          <div class="an-cp">CP_07_ENDING</div>
+        </div>
+      </div>
+
+      <!-- 3 Recoverable Evidence Strip -->
+      <div class="card" style="padding:14px 22px;flex-direction:row;align-items:center;justify-content:space-between;background:rgba(56,217,232,0.07);border-color:rgba(56,217,232,0.36);">
+        <div style="font-family:var(--mono);font-size:14px;color:var(--cyan);font-weight:800;">3 RECOVERABLE EVIDENCE ARTIFACTS SHAPE EARTH'S REPLY &rarr;</div>
+        <div style="display:flex;gap:18px;font-size:15.5px;color:var(--text);">
+          <span><strong style="color:var(--amber-hi);">EVD-01</strong> Black-Box Seismic Core</span>
+          <span><strong style="color:var(--amber-hi);">EVD-02</strong> Sealed Airlock Handover Log</span>
+          <span><strong style="color:var(--amber-hi);">EVD-03</strong> 4-Billion-Yr Solar-Wind He-3 Crystal</span>
+        </div>
+        <span class="tag emerald">DYNAMICALLY COMPOSED REPLIES</span>
+      </div>
+
+      <!-- 3 Playable Endings -->
+      <div class="grid-3" style="flex:1;">
+        <div class="card amber">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="c-label">ENDING A · PROTOCOL A</span>
+            <span class="tag amber">MANUAL ASCENT THROTTLE</span>
+          </div>
+          <div class="c-h3">Orbital Return</div>
+          <p class="c-p" style="font-size:16.5px;">
+            Jettison external science racks, climb back into <strong>DUSK-4</strong>, and push the physical throttle lever to full ascent ignition. Climb above the dark lunar terminator as blue Earth breaks the horizon and live radio clears.
+          </p>
+        </div>
+        <div class="card cyan">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="c-label cyan">ENDING B · PROTOCOL B</span>
+            <span class="tag cyan">THROW MICRO-GRID BREAKER</span>
+          </div>
+          <div class="c-h3">Farside Watch</div>
+          <p class="c-p" style="font-size:16.5px;">
+            Stand inside Outpost 04's observatory and close the overwintering fission micro-grid breaker. Exterior floodlights cascade alive at <code>0.45s</code> intervals — turning the crater into humanity's lone lighthouse on the farside.
+          </p>
+        </div>
+        <div class="card emerald">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="c-label emerald">ENDING C · PROTOCOL C</span>
+            <span class="tag emerald">EJECT CAPSULE + COAST</span>
+          </div>
+          <div class="c-h3">Drift Beacon</div>
+          <p class="c-p" style="font-size:16.5px;">
+            Launch the evidence transfer capsule onto an Earth-return trajectory, coast <strong>DUSK-4</strong> into a 400 km low-power polar orbit, dim non-essential cabin lights, and pulse an RF heartbeat awaiting 48-hour orbital rescue.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · 7-Act State Machine, Space Mailbox Ritual &amp; Reactive Branching</span>
+      <span>SLIDE 03 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 04: BEST XR PORT (GAME) — VERIFIABLE BEFORE/AFTER DELTA
+       ======================================================================= -->
+  <section class="slide" data-slide="4">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">04 / BEST XR PORT (GAME) — VERIFIABLE BEFORE / AFTER DELTA</div>
+        <h2 class="s-title">PCVR Exhibition v1.0 &rarr; <span>Standalone PICO OpenXR V2.0.0</span></h2>
+      </div>
+      <span class="s-badge">PORTED &amp; REBUILT POST NOV 18, 2026 · CERT #2025238693</span>
+    </div>
+
+    <div class="s-body">
+      <!-- Prior Work & Read-Only Vault Banner -->
+      <div class="card amber" style="flex-direction:row;align-items:center;justify-content:space-between;padding:15px 22px;gap:20px;">
+        <div>
+          <div class="c-label">TRANSPARENT EXISTING-APP DISCLOSURE (DEVPOST BEST XR PORT — GAME)</div>
+          <div style="font-size:19.5px;color:#fff;font-weight:700;margin-top:3px;">
+            Prior PCVR Prototype: <em>Cosmic Embodiment</em> (<code>SpaceVR_ShouBing</code> / <code>MOON GAZING</code>, Oct 2025)
+          </div>
+          <div style="font-size:15px;color:var(--sub);margin-top:3px;">
+            Prior Award: 13th National College Digital Media Contest — <strong>National 3rd Prize (International Track)</strong> · Cert <code>#2025238693</code> · 1st Author: <strong>Zhixin Cai</strong>
+          </div>
+        </div>
+        <div style="text-align:right;min-width:340px;">
+          <span class="tag crimson" style="font-size:13.5px;padding:6px 12px;">100% READ-ONLY PROTECTION ON F:\ ORIGINAL</span>
+          <div style="font-family:var(--mono);font-size:12.5px;color:var(--emerald);margin-top:7px;">Isolated Port Workspace: G:\PICO_Moon_2026</div>
+        </div>
+      </div>
+
+      <!-- Verifiable Before / After Matrix -->
+      <div class="card" style="flex:1;padding:14px 18px;">
+        <table class="aero-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">Engineering Axis</th>
+              <th style="width:32%;">v1.0 Prior Work: <em>Cosmic Embodiment</em> (2025)</th>
+              <th style="width:36%;">V2.0.0 Port: <strong>FARSIDE DRIFT</strong> (2026&ndash;2027)</th>
+              <th style="width:14%;">Verifiable Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Target Platform &amp; Plugin Isolation</strong></td>
+              <td>Win64 discrete-GPU PCVR showcase; hard-coupled to <strong>7 Win64-only NVIDIA plugins</strong> (<code>DLSS</code>, <code>NIS</code>, <code>Streamline*</code>) + <code>AndroidFileServer</code></td>
+              <td>Standalone <strong>PICO OS 6 / PICO 4 Ultra ARM64 Vulkan + OpenXR</strong>; all 7 Win64 NVIDIA plugins isolated; single-APK build + <strong>6-density custom Android icons</strong> (<code>ldpi</code>&ndash;<code>xxxhdpi</code>)</td>
+              <td><span class="tag amber">ARCH REBUILD</span></td>
+            </tr>
+            <tr>
+              <td><strong>C++ Core Engine Module</strong></td>
+              <td>Blueprint-only exhibition script; zero C++ source module, zero persistence, zero soak verification</td>
+              <td>Original <code>FarsideDriftCore</code> module: <strong>22 source files / 7,411 LOC</strong>, CRC32 atomic save/load (<code>_Temp&rarr;CRC32&rarr;_Backup&rarr;Slot0</code>), 30-min soak subsystem</td>
+              <td><span class="tag emerald">100% NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Gameplay Loop &amp; Fail States</strong></td>
+              <td>Passive lunar sightseeing &amp; free-fly camera (<code>BP_FirstPersonCharacter_fly</code>); no objectives or failure recovery</td>
+              <td>Complete <strong>7-act gameplay loop</strong>: orbital blackout, manual retro-burn (<code>&le;4.5 m/s</code>), 1/6G 3-beacon EVA, Space Mailbox, 3 playable endings, 3s <code>CrashRetry</code></td>
+              <td><span class="tag emerald">100% NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Shaders, Spatial UI &amp; Comfort</strong></td>
+              <td>Basic flat prompts; unconstrained free-flight caused motion sickness; desktop Lumen/VSM lighting</td>
+              <td><strong>3+1 curved diegetic HUD</strong>, 6-layer comfort system, 2 mobile-Vulkan <code>.usf</code> HLSL shaders (<code>vr.MobileMultiView=True</code>, <code>r.MobileHDR=False</code>) + Unity Spatial companion</td>
+              <td><span class="tag emerald">100% NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Input Parity &amp; QA Harness</strong></td>
+              <td>Desktop debug bindings only; manual ad-hoc playtesting</td>
+              <td>OpenXR dual-controller (<code>SampleStrongestAxis()</code> anti-zero-overwrite) + Win64 <code>-nohmd</code> parity + 100% offline Web demo + 45-check static CI</td>
+              <td><span class="tag cyan">FULL PARITY</span></td>
+            </tr>
+            <tr>
+              <td><strong>Asset Inheritance Disclosure</strong></td>
+              <td>Marketplace base environments (<code>SCI_FI_Moon_Base</code>, <code>Brushify</code>, <code>missiontominerva</code>)</td>
+              <td>Audited pack-by-pack via <code>Manifest_UFSFiles_Win64.txt</code>; environment trimmed/batched while all code, UI, narrative, audio &amp; 3 hero props are 100% original</td>
+              <td><span class="tag cyan">TRANSPARENT</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Verifiable Best XR Port (Game) Engineering Delta · Original F:\ Vault Protected</span>
+      <span>SLIDE 04 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 05: 3+1 DIEGETIC SPATIAL HUD & 6-LAYER ANTI-SICKNESS VR
+       ======================================================================= -->
+  <section class="slide" data-slide="5">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">05 / 3+1 DIEGETIC SPATIAL MULTI-WINDOW HUD &amp; VR COMFORT</div>
+        <h2 class="s-title">Diegetic Spatial Multi-Window HUD &amp; <span>6-Layer Anti-Sickness VR</span></h2>
+      </div>
+      <span class="s-badge">ZERO FACE-LOCKED 2D UI · DESIGNED FOR 30-MIN COMFORT</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <!-- Left: 3+1 Curved Spatial HUD Diagram -->
+        <div class="card amber" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">3+1 DIEGETIC CURVED MULTI-WINDOW SPATIAL HUD</div>
+            <div class="c-h3" style="margin-top:4px;">Cockpit Tri-Panel Arc + Natural-Gesture EVA Wrist Terminal</div>
+          </div>
+          <svg viewBox="0 0 780 370" style="width:100%;height:auto;">
+            <!-- Viewer Comfort Focal Arc -->
+            <path d="M 90 190 Q 390 25 690 190" fill="none" stroke="rgba(245,166,35,0.38)" stroke-width="2" stroke-dasharray="6 6"/>
+            <!-- Window L (-34 deg) -->
+            <g transform="translate(42,102) rotate(-14)">
+              <rect width="205" height="145" rx="10" fill="rgba(11,17,24,0.94)" stroke="#f5a623" stroke-width="2.5"/>
+              <text x="14" y="25" fill="#ffc966" font-family="monospace" font-size="12.5" font-weight="bold">WIN-L (-34° · 1.25m)</text>
+              <circle cx="102" cy="83" r="36" fill="#10253a" stroke="#38d9e8" stroke-width="2"/>
+              <line x1="66" y1="83" x2="138" y2="83" stroke="#f5a623" stroke-width="2"/>
+              <line x1="102" y1="47" x2="102" y2="119" stroke="rgba(56,217,232,0.45)" stroke-width="1.2"/>
+              <text x="102" y="135" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="12">3D Navball &amp; Descent Radar</text>
+            </g>
+            <!-- Window C (0 deg) -->
+            <g transform="translate(278,42)">
+              <rect width="224" height="152" rx="10" fill="rgba(11,17,24,0.96)" stroke="#ffc966" stroke-width="3"/>
+              <text x="14" y="25" fill="#ffc966" font-family="monospace" font-size="12.5" font-weight="bold">WIN-C (0° · 1.30m · -12°)</text>
+              <rect x="14" y="40" width="196" height="24" rx="4" fill="rgba(46,230,166,0.16)" stroke="#2ee6a6" stroke-width="1"/>
+              <text x="112" y="56" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="11.5">ALT / SINK RATE / FUEL / L2</text>
+              <rect x="14" y="73" width="196" height="36" rx="4" fill="rgba(245,166,35,0.12)"/>
+              <text x="112" y="95" text-anchor="middle" fill="#eef4fb" font-family="sans-serif" font-size="12.5">Near-Poke Check &amp; Focus Fold</text>
+              <text x="112" y="135" text-anchor="middle" fill="#a3b5ca" font-family="monospace" font-size="11">VR-SAFE TELEMETRY &amp; CAPTIONS</text>
+            </g>
+            <!-- Window R (+34 deg) -->
+            <g transform="translate(544,52) rotate(14)">
+              <rect width="205" height="145" rx="10" fill="rgba(11,17,24,0.94)" stroke="#f5a623" stroke-width="2.5"/>
+              <text x="14" y="25" fill="#ffc966" font-family="monospace" font-size="12.5" font-weight="bold">WIN-R (+34° · 1.25m)</text>
+              <rect x="14" y="40" width="177" height="58" rx="5" fill="rgba(56,217,232,0.12)" stroke="#38d9e8" stroke-width="1"/>
+              <text x="102" y="65" text-anchor="middle" fill="#38d9e8" font-family="sans-serif" font-size="12.5">Space Mailbox &amp; Evidence</text>
+              <text x="102" y="85" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="11">Comfort Sliders / CRC32 Save</text>
+              <text x="102" y="131" text-anchor="middle" fill="#a3b5ca" font-family="sans-serif" font-size="12">Grabbable &amp; Dockable Wing</text>
+            </g>
+            <!-- +1 EVA Wrist Terminal -->
+            <g transform="translate(205,248)">
+              <rect width="370" height="96" rx="12" fill="rgba(7,26,36,0.94)" stroke="#38d9e8" stroke-width="2.5"/>
+              <text x="185" y="27" text-anchor="middle" fill="#38d9e8" font-family="monospace" font-size="13.5" font-weight="bold">+1 // EVA WRIST HOLO TERMINAL</text>
+              <text x="185" y="53" text-anchor="middle" fill="#eef4fb" font-family="sans-serif" font-size="13.5">Auto-Wake on Raise: dot(WristUp, ToHead) &gt; 0.65</text>
+              <text x="185" y="77" text-anchor="middle" fill="#2ee6a6" font-family="monospace" font-size="12.5">[LIFE O2] · [RELAY COMPASS] · [EVIDENCE LOG]</text>
+            </g>
+          </svg>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tag amber">1.15&ndash;1.60m Focal Zone (VAC-Safe)</span>
+            <span class="tag cyan">Body &ge;26 dmm / Alert &ge;44 dmm</span>
+            <span class="tag emerald">Far Ray + Near Poke Dual Input</span>
+            <span class="tag">1-Tap Focus Mode Fold</span>
+          </div>
+        </div>
+
+        <!-- Right: 6-Layer Anti-Sickness VR Engineering -->
+        <div class="card cyan">
+          <div class="c-label cyan">6-LAYER ANTI-SICKNESS VR ENGINEERING</div>
+          <div class="c-h3">Built From the Physics Layer Up for Zero-Nausea 6-DOF Flight</div>
+          <ul class="ul-clean" style="margin-top:6px;">
+            <li><strong>1. Static Cockpit Reference Cage</strong>: Heavy structural mullions, glare shield, and tactile console stay locked to the player's rest frame, neutralizing peripheral optic-flow vection.</li>
+            <li><strong>2. Parabolic Dynamic FOV Vignette Shader</strong> (<code>FarsideComfortVignette.usf</code>): Driven in real time by <code>|&omega;|</code> and <code>|a|</code> with <strong><code>120 ms</code> tighten / <code>260 ms</code> smooth release</strong> and 4 hot-swappable presets (Strong / Balanced / Light / Off).</li>
+            <li><strong>3. Angular Rate Clamp (<code>&le; 14&deg;/s</code>) &amp; Zero-Roll Crash Policy</strong>: Act 2 uncontrolled tumble is hard-clamped to <code>&le; 14&deg;/s</code>; failed landings trigger cockpit shudder and crimson warning flash only — <strong>never roll or flip the HMD camera</strong>.</li>
+            <li><strong>4. 1/6G Lunar Arc Damping &amp; Horizon Lock</strong>: EVA leaps cap cleanly at <code>1.6&ndash;2.1 m</code> with suit leg-suspension absorption on touchdown and locked <code>Roll = 0&deg;</code> horizon stability.</li>
+            <li><strong>5. <code>30&deg;</code> Snap-Turn Default &amp; Dual Posture</strong>: Seamless <code>Local</code> (seated cockpit) &harr; <code>LocalFloor</code> (standing EVA) origin swap; <code>30&deg;</code> snap-turn default with optional smooth turn &amp; teleport assist.</li>
+            <li><strong>6. Resume Spike Guard &amp; Restrained Spatial Audio</strong>: <code>MaxPhysicsDeltaTime = 0.033s</code> prevents HMD-off resume launch spikes; <code>MaxChannels &le; 24</code> audio budget (&lt;3% CPU; <code>[PENDING HEADSET TEST]</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Spatial Ergonomics &amp; 6-Layer Anti-Sickness VR Engineering</span>
+      <span>SLIDE 05 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 06: DUAL-ENGINE SPATIAL ARCHITECTURE (UE 5.5 + UNITY SPATIAL)
+       ======================================================================= -->
+  <section class="slide" data-slide="6">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">06 / DUAL-ENGINE SPATIAL ARCHITECTURE — UNREAL 5.5 + PICO UNITY SPATIAL</div>
+        <h2 class="s-title"><code>UE 5.5 OpenXR</code> Flagship + <span>PICO Unity Spatial Companion</span></h2>
+      </div>
+      <span class="s-badge">UNITY &amp; XR TRACK · SHARED &harr; FULL SPACE · OFFICIAL EMULATOR READY</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <!-- Left: UE 5.5 Flagship -->
+        <div class="card amber" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">ENGINE 1 · UE 5.5 + PURE OPENXR FLAGSHIP (22 FILES / 7,411 LOC)</div>
+            <div class="c-h3" style="margin-top:4px;"><code>ue_upgrade/Source/FarsideDriftCore/</code> + Mobile Vulkan Shaders</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="card" style="padding:13px 15px;gap:5px;border-color:rgba(245,166,35,0.4);">
+              <div class="c-label" style="font-size:11.5px;">BUILD &amp; VENDOR ISOLATION</div>
+              <div style="font-family:var(--mono);font-size:13.5px;color:#fff;font-weight:700;">FarsideDriftCore.Build.cs</div>
+              <div style="font-size:13.5px;color:var(--sub);line-height:1.42;">Auto-detects <code>SpaceVR.Build.cs</code> for Primary/Secondary role; pure built-in <code>XRBase</code>/<code>UMG</code>/<code>AudioMixer</code> — zero proprietary C++ lock-in.</div>
+            </div>
+            <div class="card" style="padding:13px 15px;gap:5px;border-color:rgba(46,230,166,0.4);">
+              <div class="c-label emerald" style="font-size:11.5px;">ATOMIC PERSISTENCE &amp; SOAK</div>
+              <div style="font-family:var(--mono);font-size:13.5px;color:#fff;font-weight:700;">GameInstance + SoakSubsystem</div>
+              <div style="font-size:13.5px;color:var(--sub);line-height:1.42;">Sandbox-safe <code>_Temp &rarr; CRC32 &rarr; _Backup &rarr; Slot0</code> save recovery + built-in 30-min soak runner &amp; GPU <code>FScreenshotRequest</code>.</div>
+            </div>
+            <div class="card" style="padding:13px 15px;gap:5px;border-color:rgba(56,217,232,0.4);">
+              <div class="c-label cyan" style="font-size:11.5px;">DUAL PAWNS &amp; DIEGETIC ACTORS</div>
+              <div style="font-family:var(--mono);font-size:13.5px;color:#fff;font-weight:700;">CockpitPawn · EVA · Mailbox</div>
+              <div style="font-size:13.5px;color:var(--sub);line-height:1.42;">6-DOF thruster physics, self-calibrating 1/6G EVA, 3 relay nodes, <code>FarsideVisualFXComponent</code> &amp; procedural <code>USoundWaveProcedural</code>.</div>
+            </div>
+            <div class="card" style="padding:13px 15px;gap:5px;border-color:rgba(245,166,35,0.4);">
+              <div class="c-label" style="font-size:11.5px;">CUSTOM MOBILE VULKAN .USF</div>
+              <div style="font-family:var(--mono);font-size:13.5px;color:#fff;font-weight:700;">HologramHUD &amp; Vignette .usf</div>
+              <div style="font-size:13.5px;color:var(--sub);line-height:1.42;"><code>FarsideHologramHUD.usf</code> (<strong>0 texture fetches / &lt;15 ALU</strong>) + <code>FarsideComfortVignette.usf</code>; Mobile Forward + Multi-View + 4x MSAA + FFR.</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(4,8,14,0.78);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-family:var(--mono);font-size:12.8px;color:var(--sub);">
+            Design Target Budget (non-measured): 72/90Hz · Draw Calls &le;350 · Visible Tris &le;750k · ORM + ASTC 6&times;6 · <span style="color:var(--amber-hi);">[PENDING WINDOWS / HEADSET TEST]</span>
+          </div>
+        </div>
+
+        <!-- Right: PICO Unity Spatial Companion -->
+        <div class="card cyan" style="justify-content:space-between;">
+          <div>
+            <div class="c-label cyan">ENGINE 2 · PICO UNITY SPATIAL COMPANION (companion_unity_spatial/)</div>
+            <div class="c-h3" style="margin-top:4px;">Shared Space &harr; Full Space + Single-Pass Instanced Stereo</div>
+          </div>
+
+          <ul class="ul-clean" style="gap:11px;">
+            <li><strong><code>FarsideSpatialOrbitManager.cs</code></strong>: Native <strong>PICO OS 6 Shared Space</strong> passthrough tabletop diorama &harr; <strong>Full Space</strong> 360&deg; command deck toggle; grabbable 3D holographic lunar globe with live relay telemetry.</li>
+            <li><strong><code>FarsideMultiWindowHUD.cs</code></strong>: <code>1.40 m</code> curved 3-panel spatial HUD (auto-compacts to <code>1.28 m / &plusmn;27&deg;</code> in Shared Space) with <code>&plusmn;22&deg;</code> yaw deadzone lazy follow, <code>Roll = 0&deg;</code> horizon lock, and focus-loss pause.</li>
+            <li><strong><code>FarsideSpaceMailboxPanel.cs</code></strong>: Full story-parity Space Mailbox state machine (<code>EVD-01..03</code>, <code>T+1.28s</code> laser uplink, <code>2.56s</code> RTT reply, 3 playable endings).</li>
+            <li><strong><code>FarsideLunarHologram.shader</code></strong>: URP &amp; Built-in compatible <strong>Single-Pass Instanced Stereo</strong> (<code>UNITY_VERTEX_OUTPUT_STEREO</code> + <code>UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX</code>) Fresnel scanline hologram.</li>
+            <li><strong>Drop-In Official PICO Emulator Ready</strong>: Zero-error drop-in for <code>pico-cli project create --sdk-type unity --template picospatial</code> or <code>quickstart-unity</code>; Unity 6 &amp; 2022.3 LTS dual-input guards (<code>CS0104</code> fixed).</li>
+          </ul>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tag emerald">Static Stereo &amp; CS0104 Audit PASS</span>
+            <span class="tag cyan">Zero External DLL Coupling</span>
+            <span class="tag amber">[PENDING UNITY WINDOWS / EMULATOR BUILD]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Dual-Engine UE 5.5 OpenXR + PICO Unity Spatial Architecture</span>
+      <span>SLIDE 06 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 07: BEST USE OF AGENTIC WORKFLOW — 12-AGENT PIPELINE & 37 FIXES
+       ======================================================================= -->
+  <section class="slide" data-slide="7">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">07 / BEST USE OF AGENTIC WORKFLOW — 12-AGENT ADVERSARIAL PIPELINE</div>
+        <h2 class="s-title">12-Agent Parallel Orchestration &amp; <span>37 Real Bugs Caught &amp; Hot-Fixed</span></h2>
+      </div>
+      <span class="s-badge">ANTIGRAVITY + PICO CLI 1.0.0 + NANO BANANA 3 + TRIPO H3.5 + FIGMA PRO</span>
+    </div>
+
+    <div class="s-body">
+      <!-- 3 Audit Waves: 17 + 11 + 9 = 37 Real Defects -->
+      <div class="grid-3" style="flex:1;">
+        <div class="card crimson" style="padding:18px 21px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label crimson">WAVE 1 CHIEF AUDIT (docs/06)</span>
+            <span class="stat-num" style="font-size:32px;color:#ff7a87;">17 FIXES</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--sub);">6 P0 Blockers · 7 P1 Runtime · 4 P2 Compliance</div>
+          <ul class="ul-clean" style="gap:8px;margin-top:4px;">
+            <li style="font-size:14.8px;"><strong>Missing <code>RunUAT -package</code></strong>: Caught silent Gradle skip that would have produced zero APKs.</li>
+            <li style="font-size:14.8px;"><strong><code>BindAxisKey</code> Zero-Overwrite</strong>: Replaced multi-alias axis bindings with <code>SampleStrongestAxis()</code> to prevent dead PICO thumbsticks.</li>
+            <li style="font-size:14.8px;"><strong><code>config=Game</code> &amp; 1/36G Traps</strong>: Fixed VR startup INI section, disabled <code>AndroidFileServer</code>, and fixed double low-gravity scaling.</li>
+            <li style="font-size:14.8px;"><strong>Widget Normals &amp; Audio Crash</strong>: Fixed backward-facing 3D cockpit panels &amp; <code>USoundWaveProcedural bLooping</code> crash.</li>
+          </ul>
+        </div>
+
+        <div class="card amber" style="padding:18px 21px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label">WAVE 2 CROSS-AUDIT (docs/11)</span>
+            <span class="stat-num" style="font-size:32px;">11 FIXES</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--sub);">2 P0 Unity 6 Blockers · 5 P1 Shader/VR · 4 P2 QA</div>
+          <ul class="ul-clean" style="gap:8px;margin-top:4px;">
+            <li style="font-size:14.8px;"><strong>2 P0 Unity 6 <code>CS0104</code> Blockers</strong>: Resolved simultaneous <code>UnityEngine.XR</code> &amp; <code>UnityEngine.InputSystem</code> ambiguity via explicit type aliases.</li>
+            <li style="font-size:14.8px;"><strong>VR Vignette Deadlock</strong>: Fixed comfort tunnel getting permanently stuck tightened after high-rate maneuvers.</li>
+            <li style="font-size:14.8px;"><strong>Adreno Vulkan Multi-View Collision</strong>: Enforced <code>vr.MobileMultiView=True</code> with <code>vr.InstancedStereo=False</code>.</li>
+            <li style="font-size:14.8px;"><strong>Soak False-PASS Plug</strong>: Separated cold-start RSS baseline &amp; enforced hard JSON exit checks.</li>
+          </ul>
+        </div>
+
+        <div class="card cyan" style="padding:18px 21px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="c-label cyan">SUPERVISION BOARD (docs/12,15)</span>
+            <span class="stat-num cyan" style="font-size:32px;">9 FIXES</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--sub);">OpenXR Researcher · Compliance Gate · Visual QA</div>
+          <ul class="ul-clean" style="gap:8px;margin-top:4px;">
+            <li style="font-size:14.8px;"><strong>Zero-Trademark Sanitization</strong>: Caught &amp; replaced third-party text on public showcase plate <code>docs/media/06_*</code>.</li>
+            <li style="font-size:14.8px;"><strong>Version &amp; Icon Alignment</strong>: Synced <code>V2.0.0</code> across <code>vibelab.yaml</code>, <code>AndroidEngine.ini</code> &amp; 6-density Android icon script.</li>
+            <li style="font-size:14.8px;"><strong><code>F:\</code> Read-Only Circuit Breaker</strong>: Verified zero write paths touch the original 2025 award directory.</li>
+            <li style="font-size:14.8px;"><strong>Zero-Secret Hygiene</strong>: Audited full repo + Git history across 13 rules — <strong>0 tokens/PII leaked</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Multi-Agent Toolchain Flow -->
+      <div class="card" style="padding:16px 22px;">
+        <div class="c-label emerald" style="margin-bottom:4px;">END-TO-END 12-AGENT WORKFLOW ARCHITECTURE (BUILT FOR DEVPOST "BEST USE OF AGENTIC WORKFLOW")</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+            <div style="font-family:var(--mono);font-size:11.5px;color:var(--emerald);">PHASE 1 · 4 AGENTS</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px;">Parallel Core Build</div>
+            <div style="font-size:12.8px;color:var(--sub);margin-top:3px;">GDD, Narrative, 7,411 LOC UE C++, 6 Windows PS1/Py scripts</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-amber);border-radius:8px;padding:11px 13px;">
+            <div style="font-family:var(--mono);font-size:11.5px;color:var(--amber);">PHASE 2 · ADVERSARIAL</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px;">Chief Code Reviewer</div>
+            <div style="font-size:12.8px;color:var(--sub);margin-top:3px;">Independent red-team audit hot-fixed 17 real defects</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+            <div style="font-family:var(--mono);font-size:11.5px;color:var(--cyan);">WAVE 2 · 5 AGENTS</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px;">Shaders, Unity &amp; Demo</div>
+            <div style="font-size:12.8px;color:var(--sub);margin-top:3px;">2 <code>.usf</code> shaders, Unity Spatial, Web demo, 45-check CI</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+            <div style="font-family:var(--mono);font-size:11.5px;color:var(--emerald);">ART &amp; FIGMA SYNC</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px;">Nano Banana 3 + Tripo</div>
+            <div style="font-size:12.8px;color:var(--sub);margin-top:3px;">35 look-dev plates, Tripo H3.5 CLI, 70 Figma Pro boards</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(56,217,232,0.4);border-radius:8px;padding:11px 13px;">
+            <div style="font-family:var(--mono);font-size:11.5px;color:var(--cyan);">PICO CLI 1.0.0</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px;">Release &amp; Verify Loop</div>
+            <div style="font-size:12.8px;color:var(--sub);margin-top:3px;"><code>pico-cli</code> toolchain + reproducible Windows/Emulator handoff</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Public Adversarial Audit Ledgers: docs/06, docs/11, docs/12 &amp; docs/15 (37 Total Fixes)</span>
+      <span>SLIDE 07 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 08: ZERO-FABRICATION VERIFICATION HONESTY
+       ======================================================================= -->
+  <section class="slide" data-slide="8">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">08 / ZERO-FABRICATION VERIFICATION HONESTY LEDGER</div>
+        <h2 class="s-title">Radical Engineering Honesty: <span>Verified CI vs. Pending Hardware</span></h2>
+      </div>
+      <span class="s-badge">45/45 STATIC CI · 3/3 TRIPO DRY-RUN · 17/17 CHROMIUM QA · 0 FAKE FPS</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <!-- Left: Three-Domain Honesty Ledger -->
+        <div class="card amber" style="justify-content:space-between;">
+          <div>
+            <div class="c-label">THREE-DOMAIN VERIFICATION BOUNDARY</div>
+            <div class="c-h3" style="margin-top:4px;">Every Claim Tagged With Exact Execution Provenance</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="padding:13px 16px;border-radius:10px;background:var(--emerald-dim);border:1px solid rgba(46,230,166,0.48);">
+              <div style="font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--emerald);">&check; VERIFIED ON MAC / WEB CI (100% REAL OUTPUTS)</div>
+              <div style="font-size:14.8px;color:var(--text);margin-top:5px;line-height:1.48;">
+                <strong><code>verify_all_static.py</code>: 45/45 PASS</strong> (<code>EXIT_CODE=0</code>, pure Python stdlib) · <strong><code>tripo_generate_hero_props.py --dry-run</code>: 3/3 PASS</strong> (<code>tripo-cli 0.6.1</code>, 0 credits) · <strong>Headless Chromium Web QA</strong>: <strong>17/17 captures PASS</strong> (10 slides + 6 demo acts + 1 verbatim CI proof, 0 JS errors) · <strong>0 secrets/PII</strong> across full repo &amp; Git history.
+              </div>
+            </div>
+
+            <div style="padding:13px 16px;border-radius:10px;background:var(--amber-dim);border:1px solid var(--border-amber);">
+              <div style="font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--amber-hi);">&#9203; [PENDING WINDOWS EXECUTION] (RTX 4080 SUPER WORKSTATION)</div>
+              <div style="font-size:14.8px;color:var(--text);margin-top:5px;line-height:1.48;">
+                Run <code>RUN_ALL_ON_WINDOWS.ps1</code>: compile UE 5.5 C++ &amp; Unity Spatial companion, sign &amp; hash ARM64 Vulkan <code>.apk</code> (<code>aapt2</code> manifest check), execute <strong>30-minute continuous soak test</strong> (<code>status=="PASS" &amp;&amp; error_count==0</code>), and archive real GPU screenshots.
+              </div>
+            </div>
+
+            <div style="padding:13px 16px;border-radius:10px;background:var(--cyan-dim);border:1px solid rgba(56,217,232,0.45);">
+              <div style="font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--cyan);">&#9203; [PENDING PICO EMULATOR / HEADSET TEST]</div>
+              <div style="font-size:14.8px;color:var(--text);margin-top:5px;line-height:1.48;">
+                Validate install, launch, HMD-off pause/resume, clean exit, measured 72/90Hz frame pacing, Shared &harr; Full Space transition, spatial HRTF acoustics, and record the sub-3-minute YouTube Devpost demo on <strong>Official PICO Emulator &amp; PICO 4 Ultra</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Verbatim Static CI Breakdown Table -->
+        <div class="card emerald" style="justify-content:space-between;">
+          <div>
+            <div class="c-label emerald">AUTOMATED ZERO-DEPENDENCY STATIC CI BREAKDOWN (docs/09)</div>
+            <div class="c-h3" style="margin-top:4px;">Reproducible Audit Suite Anyone Can Run Locally</div>
+          </div>
+
+          <table class="aero-table" style="font-size:14.5px;">
+            <thead>
+              <tr>
+                <th style="width:48%;">Verification Module</th>
+                <th style="width:28%;">Validator</th>
+                <th style="width:24%;">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Manifest &amp; PICO CLI Readiness</strong></td>
+                <td>Stdlib YAML + <code>pico-cli 1.0.0</code></td>
+                <td><span class="tag emerald">13 / 13 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>2. 14 Visual Assets Pixel &amp; SHA-256</strong></td>
+                <td><code>sips</code> + JPEG SOI + SHA-256</td>
+                <td><span class="tag emerald">15 / 15 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>3. UE C++ / .usf / Unity Spatial Audit</strong></td>
+                <td>UHT / Brace / <code>CS0104</code> Scan</td>
+                <td><span class="tag emerald">7 / 7 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>4. Py / JS / PS1 / HTML &amp; F:\ Guard</strong></td>
+                <td><code>ast</code> + <code>node --check</code> + PS1</td>
+                <td><span class="tag emerald">6 / 6 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>5. Git Hygiene &amp; Secrets/PII Scan</strong></td>
+                <td><code>git check-ignore</code> + 13 Rules</td>
+                <td><span class="tag emerald">4 / 4 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>6. Tripo H3.5 CLI Dry-Run</strong></td>
+                <td><code>tripo-cli 0.6.1 --dry-run</code></td>
+                <td><span class="tag cyan">3 / 3 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>7. Headless Chromium Visual QA</strong></td>
+                <td>10 Slides + 6 Acts + Terminal</td>
+                <td><span class="tag cyan">17 / 17 PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="padding:11px 14px;border-radius:8px;background:rgba(4,9,15,0.86);border:1px solid var(--border);font-family:var(--mono);font-size:13px;color:var(--amber-hi);">
+            $ python3 scripts/verify_all_static.py  &rarr;  45/45 PASS (EXIT_CODE=0) · MIT LICENSE
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Zero-Fabrication Verification Policy (audit_static_results.json &amp; docs/09)</span>
+      <span>SLIDE 08 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 09: 35-ASSET NASA/SPACEX LOOK-DEV & 70-BOARD FIGMA PRO PORTFOLIO
+       ======================================================================= -->
+  <section class="slide" data-slide="9">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">09 / 35-ASSET NASA &amp; SPACEX LOOK-DEV &amp; 70-BOARD FIGMA PRO PORTFOLIO</div>
+        <h2 class="s-title">Zero-Trademark Aerospace Gallery, <span>&le;20k-Tri Props</span> &amp; 70 Figma Boards</h2>
+      </div>
+      <span class="s-badge">35/35 NANO BANANA 3 PLATES · 400m AITKEN BASIN · 9 FIGMA PAGES</span>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-rightwide">
+        <!-- Left: 6-Tile Public Zero-Trademark Gallery -->
+        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
+          <div class="gallery-grid">
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/01_nasa_lro_farside_basin.jpg" alt="NASA LRO Farside Basin Look-Dev" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">LRO Farside Basin Optics</span><span class="gm">LOOK-DEV</span></div>
+            </div>
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/02_spacex_hls_touchdown.jpg" alt="Starship HLS Retro-Burn Look-Dev" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">HLS Retro-Burn Descent</span><span class="gm">ACT 03</span></div>
+            </div>
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/03_spacex_dragon_cockpit_hud.jpg" alt="Minimalist 3-Panel Cockpit HUD" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">3-Panel Blackout Cockpit</span><span class="gm">HUD SPEC</span></div>
+            </div>
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/07_prop_space_mailbox_turnaround.jpg" alt="Space Mailbox 3D Prop Turnaround" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">Space Mailbox Turnaround</span><span class="gm">&le;8,000 TRIS</span></div>
+            </div>
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/08_crater_400m_level_layout.jpg" alt="400m South Pole-Aitken Basin Level Map" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">400m Aitken Basin Map</span><span class="gm">LEVEL MAP</span></div>
+            </div>
+            <div class="gal-tile">
+              <div class="gal-media">
+                <img src="../docs/media/09_ue55_shader_pbr_sheet.jpg" alt="UE 5.5 PBR & Hologram Shader Calibration Sheet" onerror="this.style.display='none'"/>
+              </div>
+              <div class="gal-cap"><span class="gt">UE 5.5 PBR &amp; Shader Sheet</span><span class="gm">MOBILE VULKAN</span></div>
+            </div>
+          </div>
+          <div style="font-family:var(--mono);font-size:12.5px;color:var(--muted);padding:6px 12px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+            PUBLIC SHOWCASE GALLERY (<code>docs/media/</code>): 100% zero third-party trademarks · Concept look-dev &amp; orthographic modeling sheets, explicitly separated from real UE 5.5 captures <code>[PENDING WINDOWS EXECUTION]</code>.
+          </div>
+        </div>
+
+        <!-- Right: Hero Prop Tri-Budget & 70-Board Figma Pro Vault -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card amber" style="padding:18px 20px;">
+            <div class="c-label">HERO PROP MOBILE BUDGET (&le;20,000 TRIS TOTAL)</div>
+            <div class="c-h3" style="font-size:20px;">Tripo H3.5 (<code>v3.5-20261108</code>) Retopo Specs</div>
+            <ul class="ul-clean" style="gap:8px;margin-top:4px;">
+              <li style="font-size:14.8px;"><strong><code>SM_SpaceMailboxTerminal</code></strong>: <code>&le;8,000 Tris</code> · <code>~165 cm</code> · Baked PBR GLB + ORM + ASTC 6&times;6.</li>
+              <li style="font-size:14.8px;"><strong><code>SM_LunarRelayCore</code></strong>: <code>&le;6,500 Tris</code> · <code>~190 cm</code> · Instanced across Alpha / Beta / Gamma beacons.</li>
+              <li style="font-size:14.8px;"><strong><code>SM_DamagedGyroThruster</code></strong>: <code>&le;5,500 Tris</code> · <code>~95 cm</code> · Recoverable Act 4 evidence wreckage.</li>
+            </ul>
+          </div>
+
+          <div class="card cyan" style="flex:1;padding:18px 20px;justify-content:space-between;">
+            <div>
+              <div class="c-label cyan">LIVE FIGMA PRO VAULT (70 BOARDS / 9 PAGES)</div>
+              <div class="c-h3" style="font-size:20px;margin-top:3px;">Complete Visual &amp; Engineering Blueprint</div>
+            </div>
+            <ul class="ul-clean" style="gap:7px;">
+              <li style="font-size:14.5px;"><strong>Pages 01&ndash;06 (18 Boards)</strong>: System architecture, 7-act state flow, spatial HUD specs, code maps &amp; compliance boards.</li>
+              <li style="font-size:14.5px;"><strong>Page 07 (15 Boards)</strong>: 5 hero 3D turnarounds, 400m South Pole-Aitken layout, PBR sheet &amp; 3-ending plates.</li>
+              <li style="font-size:14.5px;"><strong>Page 08 (20 Boards)</strong>: NASA Artemis/LRO &amp; SpaceX look-dev benchmarks (Batch 2 + 10/10 zero-logo Batch 3).</li>
+              <li style="font-size:14.5px;"><strong>Page 09 (17 Boards)</strong>: Headless Chromium proof (10 slides + 6 interactive demo states + verbatim CI terminal).</li>
+            </ul>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--amber-hi);word-break:break-all;">
+              figma.com/design/y89rIdvjJJCTzIGBJM32yG/
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · 35-Asset Aerospace Look-Dev Bible (docs/13) &amp; 70-Board Figma Pro Vault</span>
+      <span>SLIDE 09 / 10</span>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SLIDE 10: LIVE INTERACTIVE DEMO LAUNCHPAD & 44-DAY ROADMAP
+       ======================================================================= -->
+  <section class="slide" data-slide="10">
+    <div class="s-head">
+      <div>
+        <div class="s-kicker">10 / LIVE INTERACTIVE DEMO LAUNCHPAD &amp; 44-DAY SPRINT TO FEB 1, 2027</div>
+        <h2 class="s-title">Play the 7-Act Prototype Now &amp; <span>Road to San Jose Finale</span></h2>
+      </div>
+      <span class="s-badge">100% OFFLINE DEMO READY · DEADLINE FEB 1, 2027</span>
+    </div>
+
+    <div class="s-body">
+      <!-- Live Demo Launch Hero Card -->
+      <div class="card amber" style="flex-direction:row;align-items:center;justify-content:space-between;padding:24px 30px;gap:28px;background:radial-gradient(circle at 80% 50%, rgba(245,166,35,0.2), rgba(10,16,25,0.96) 65%);">
+        <div style="max-width:1130px;">
+          <div class="c-label">INSTANT ZERO-INSTALL JUDGE PLAYTEST (100% OFFLINE SINGLE HTML)</div>
+          <div style="font-size:32px;font-weight:900;color:#fff;margin-top:5px;">
+            Launch the Playable 7-Act FARSIDE DRIFT Interactive Prototype
+          </div>
+          <div style="font-size:17.5px;color:var(--sub);margin-top:9px;line-height:1.58;">
+            <strong style="color:var(--amber-hi);">0:00&ndash;0:45</strong> Act 1&ndash;2 Orbital Wake &amp; Farside Blackout &rarr;
+            <strong style="color:var(--amber-hi);">0:45&ndash;1:30</strong> Act 3 Manual Retro-Burn (<code>&le;4.5 m/s</code> + <code>CrashRetry</code>) &rarr;
+            <strong style="color:var(--cyan);">1:30&ndash;2:15</strong> Act 4 1/6G EVA &amp; 3 Relay Beacons &rarr;
+            <strong style="color:var(--emerald);">2:15&ndash;3:00</strong> Act 5&ndash;7 Space Mailbox (<code>T+1.28s</code>), Earth Reply &amp; 3 Endings!
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:365px;">
+          <a href="./farside_drift_interactive_demo.html" target="_blank" style="text-decoration:none;text-align:center;padding:17px 22px;border-radius:10px;background:linear-gradient(135deg,#f5a623,#d97a12);color:#060a10;font-family:var(--mono);font-size:17px;font-weight:900;letter-spacing:0.05em;box-shadow:0 0 28px rgba(245,166,35,0.45);">
+            LAUNCH 7-ACT PLAYABLE DEMO &nearr;
+          </a>
+          <div style="font-family:var(--mono);font-size:12.5px;color:var(--cyan);text-align:center;">
+            Manual Play + 1-Click AUTO-DEMO + Web Audio + CRC32 Save
+          </div>
+        </div>
+      </div>
+
+      <!-- 44-Day Roadmap to Feb 1, 2027 -->
+      <div class="grid-3" style="flex:1;">
+        <div class="card cyan">
+          <div class="c-label cyan">DAYS 1&ndash;14 · WINDOWS APK &amp; EMULATOR</div>
+          <div class="c-h3">Signed Release APKs &amp; 30-Min Soak</div>
+          <ul class="ul-clean" style="margin-top:4px;">
+            <li style="font-size:15.5px;">Execute <code>RUN_ALL_ON_WINDOWS.ps1</code> (RTX 4080 SUPER) to publish signed UE 5.5 ARM64 Vulkan APK &amp; Unity Spatial Companion APK on GitHub Releases (<code>v2.0.0-global</code>).</li>
+            <li style="font-size:15.5px;">Attach real <code>aapt2</code> Manifest proof, 30-min soak logs, &amp; live <strong>Official PICO Emulator</strong> verification captures.</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <div class="c-label">DAYS 15&ndash;30 · FRONTIER AI UPLINK</div>
+          <div class="c-h3">Live <code>VESTA-7</code> &amp; Earth-Reply AI</div>
+          <ul class="ul-clean" style="margin-top:4px;">
+            <li style="font-size:15.5px;">Integrate live <strong>Frontier AI (Gemini)</strong> into <code>VESTA-7</code> &amp; Space Mailbox so custom player distress packets trigger physics-consistent <code>T+1.28s</code> Earth replies (<strong>Best Use of Frontier Models</strong>).</li>
+            <li style="font-size:15.5px;">Bake &amp; drop in the 3 Tripo H3.5 hero props + full English/bilingual voiceover &amp; HRTF spatial mix.</li>
+          </ul>
+        </div>
+        <div class="card emerald">
+          <div class="c-label emerald">DAYS 31&ndash;44 · FEB 1, 2027 LAUNCH</div>
+          <div class="c-h3">3-Min YouTube Demo &amp; San Jose Finale</div>
+          <ul class="ul-clean" style="margin-top:4px;">
+            <li style="font-size:15.5px;">Publish sub-180s English <strong>YouTube Demo Video</strong> showcasing real PICO Emulator gameplay + our 12-agent PICO CLI workflow.</li>
+            <li style="font-size:15.5px;">Finalize Global Devpost entry (eligible team rep for cash prizes &amp; <strong>San Jose Silicon Valley Finale</strong>) + optional 2nd <strong>Native Spatial SDK (Kotlin)</strong> submission.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Final Credits Strip -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-family:var(--mono);font-size:13.8px;">
+        <div><strong style="color:var(--amber-hi);">THANK YOU, JUDGES · FARSIDE DRIFT</strong> &nbsp;|&nbsp; Zhixin Cai (1st Author)</div>
+        <div style="color:var(--cyan);">github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026 (MIT)</div>
+        <div style="color:var(--muted);">Prior Work Disclosed: Cosmic Embodiment (#2025238693)</div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span><strong>FARSIDE DRIFT</strong> · Build with AI — PICO Space Program Global (Devpost · San Jose Finale)</span>
+      <span>SLIDE 10 / 10</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- Floating Presentation Navigation Bar -->
+<nav class="deck-controls" aria-label="Slide Navigation">
+  <button class="ctrl-btn" id="btnPrev" title="Previous Slide (&larr;)">&larr; Prev</button>
+  <div class="dot-nav" id="dotNav"></div>
+  <span id="slideCounter" style="min-width:62px;text-align:center;color:var(--amber-hi);font-weight:700;">01 / 10</span>
+  <button class="ctrl-btn" id="btnNext" title="Next Slide (&rarr; / Space)">Next &rarr;</button>
+  <button class="ctrl-btn" id="btnFullscreen" title="Toggle Fullscreen (F)">Fullscreen</button>
+  <button class="ctrl-btn" id="btnPrint" title="Print or Export 16:9 PDF">Export PDF</button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const dotNav = document.getElementById('dotNav');
+  const counter = document.getElementById('slideCounter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPrint = document.getElementById('btnPrint');
+  const btnFullscreen = document.getElementById('btnFullscreen');
+
+  // Build clickable progress dots
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.title = `Slide ${idx + 1}`;
+    d.onclick = () => goTo(idx);
+    dotNav.appendChild(d);
+  });
+  const dots = Array.from(dotNav.children);
+
+  function scaleSlides() {
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+    const scale = Math.min(sw / 1920, sh / 1080);
+    slides.forEach(s => {
+      s.style.transform = `scale(${scale.toFixed(4)})`;
+    });
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(total - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    try { history.replaceState(null, '', `#slide-${current + 1}`); } catch {}
+  }
+
+  btnPrev.onclick = () => goTo(current - 1);
+  btnNext.onclick = () => goTo(current + 1);
+  btnPrint.onclick = () => window.print();
+  btnFullscreen.onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(total - 1);
+    } else if (e.key.toLowerCase() === 'f') {
+      btnFullscreen.click();
+    } else if (e.key >= '1' && e.key <= '9') {
+      goTo(Number(e.key) - 1);
+    } else if (e.key === '0') {
+      goTo(9);
+    }
+  });
+
+  window.addEventListener('resize', scaleSlides);
+  scaleSlides();
+
+  // Restore hash if opened at specific slide
+  const m = location.hash.match(/#slide-(\d+)/);
+  if (m) goTo(Number(m[1]) - 1);
+})();
+</script>
+</body>
+</html>

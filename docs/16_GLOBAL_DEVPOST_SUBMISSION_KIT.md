@@ -2,12 +2,16 @@
 
 > **Competition**: **Build with AI — PICO Space Program (Global)**  
 > **Official Portal**: https://picospaceprogram.com/  
-> **Devpost Submission Hub**: https://pico-space-program.devpost.com/  
+> **Devpost Submission Hub (ONLY official submission venue — NO Vibe Lab required!)**: https://pico-space-program.devpost.com/  
+> **Official Discord (mandatory before submission)**: https://discord.gg/bzUNtFRZa6  
 > **Perks & AI Credits Portal**: https://app.picospaceprogram.com/  
-> **Official Deadline**: **February 1, 2027 (Feb 2, 2027 @ 04:00 AM GMT+8)** — *44 days remaining from Dec 20, 2026*  
-> **Prize Pool**: **$65,000+ cash prizes + $100,000 in Claude / Tripo / Visko AI credits + Top 20 Finalists flown to San Jose, Silicon Valley (Feb 2027)**  
+> **Official Deadline**: **February 1, 2027 12:00 PM PST (Feb 2, 2027 @ 04:00 AM GMT+8)** — *44 days remaining from Dec 20, 2026*  
+> **Prize Pool**: **$51,000 USD Devpost Official Rules cash pool (33 awards; marketing banner $65k) + $100,000 in Claude / Tripo / Visko AI credits & Mac Mini on Portal + Top 20 Finalists invited to San Jose, Silicon Valley (Feb 2027)**  
+> **Judging Rubric**: **4 × 25%** — Innovation & Creativity (25%) · Spatial Experience Design (25%) · Technical Implementation (25%) · Polish & Presentation (25%)  
+> **Devpost 3:2 Cover Thumbnail Ready**: [docs/media/devpost_cover_1500x1000.jpg](media/devpost_cover_1500x1000.jpg) (`1500×1000`, 488 KB)  
+> **Full Legal & Dual-Submission Analysis**: [docs/17_GLOBAL_RULES_AND_DUAL_SUBMISSION_STRATEGY.md](17_GLOBAL_RULES_AND_DUAL_SUBMISSION_STRATEGY.md)  
 > **Public GitHub Repo**: https://github.com/KINGKAZMAX/FARSIDE-DRIFT-PICO2026 (MIT Licensed)  
-> **Live Figma Pro Board (70 Boards / 9 Pages)**: https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/
+> **Live Figma Pro Board (70/70 Verified Boards / 9 Pages)**: https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/
 
 ---
 
