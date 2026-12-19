@@ -1,14 +1,16 @@
 # FARSIDE DRIFT（月背漂流）
 
-> **PICO Space Program 2026（中国区）参赛作品 · 沉浸内容创作 · Unreal OpenXR SDK**  
-> **PICO Space Program 2026 (China Region) Submission · Immersive Content Creation · Unreal OpenXR SDK**
+> **Build with AI — PICO Space Program Global (Devpost, Deadline Feb 1, 2027)**  
+> **Track**: Unity & XR / OpenXR Track · **Bonus Categories**: Best XR Port (Game) · Best Use of Agentic Workflow  
+> **Dual-Engine Architecture**: Unreal Engine 5.5 + OpenXR Flagship (`FarsideDriftCore`, 7,411 LOC) + PICO Unity Spatial Companion (`companion_unity_spatial/`)  
+> **Global Submission Kit**: [docs/16_GLOBAL_DEVPOST_SUBMISSION_KIT.md](docs/16_GLOBAL_DEVPOST_SUBMISSION_KIT.md) · **License**: [MIT](LICENSE) · **Figma Pro Vault (70 Boards / 9 Pages)**: [View Board](https://www.figma.com/design/y89rIdvjJJCTzIGBJM32yG/)
 
-[![Competition](https://img.shields.io/badge/PICO%20Space%20Program-2026%20China-00B2FF)](#)
-[![Track](https://img.shields.io/badge/Track-Unreal%20OpenXR%20SDK-5C2D91)](#)
-[![Engine](https://img.shields.io/badge/Unreal%20Engine-5.5-0E1128)](#)
-[![Target](https://img.shields.io/badge/Target-PICO%20OS%206%20%7C%20PICO%204%20Ultra-00D1B2)](#)
-[![Desktop Test](https://img.shields.io/badge/Desktop%20Mode--nohmd%20KB%2FM-F59E0B)](#)
-[![Status](https://img.shields.io/badge/Hardware%20Verification-PENDING%20WINDOWS%20%26%20HEADSET-orange)](#9-验证状态表诚实披露-verification-status)
+[![Competition](https://img.shields.io/badge/PICO%20Space%20Program-Global%202026--2027-00B2FF)](https://pico-space-program.devpost.com/)
+[![Track](https://img.shields.io/badge/Track-Unity%20%26%20XR%20%7C%20Unreal%20OpenXR-5C2D91)](#)
+[![Bonus](https://img.shields.io/badge/Categories-Best%20XR%20Port%20%7C%20Agentic%20Workflow-7C3AED)](docs/16_GLOBAL_DEVPOST_SUBMISSION_KIT.md)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Static CI](https://img.shields.io/badge/Static%20Verification-45%2F45%20PASS-brightgreen)](docs/09_STATIC_VERIFICATION_REPORT.md)
+[![Status](https://img.shields.io/badge/Hardware%20%26%20Emulator-PENDING%20WINDOWS%20BUILD-orange)](#9-验证状态表诚实披露-verification-status)
 
 ---
 
